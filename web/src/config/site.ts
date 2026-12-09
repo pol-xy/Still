@@ -1,7 +1,7 @@
 const rawRepo = (import.meta.env.VITE_GITHUB_REPO as string | undefined)?.trim();
 
 export const GITHUB_REPO =
-  rawRepo && rawRepo.length > 0 ? rawRepo : 'your-username/Still';
+  rawRepo && rawRepo.length > 0 ? rawRepo : 'pol-xy/Still';
 
 export const SITE_LINKS = {
   repoUrl: `https://github.com/${GITHUB_REPO}`,
