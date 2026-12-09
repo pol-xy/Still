@@ -12,7 +12,6 @@ import {
 import { SITE_LINKS, type VisitorOS } from '../config/site';
 import { TiltLogoCard } from './TiltLogoCard';
 import { InteractivePopoverDemo } from './InteractivePopoverDemo';
-import { VideoPreviewCard } from './VideoPreviewCard';
 
 interface HeroPanelProps {
   visitorOS: VisitorOS;
@@ -98,25 +97,25 @@ export function DemoPanel({ onCleaningChange }: DemoPanelProps) {
   return (
     <section
       id="panel-demo"
-      className="relative flex min-h-[100dvh] w-full shrink-0 items-center justify-center px-5 pt-24 pb-16 md:h-screen md:w-screen md:px-12 md:pt-22 md:pb-14"
+      className="relative flex min-h-[100dvh] w-full shrink-0 items-center justify-center px-5 pt-24 pb-16 md:h-screen md:w-screen md:px-16 md:pt-22 md:pb-14"
     >
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left Column: Editorial Copy */}
-        <div className="space-y-5 lg:col-span-4">
+        <div className="space-y-5 lg:col-span-5">
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A5D8FF]">
             Interactive Demo
           </span>
-          <h2 className="text-3xl leading-tight font-bold tracking-[-0.03em] text-white sm:text-4xl">
+          <h2 className="text-3xl leading-tight font-bold tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
             Try the real interface right here.
           </h2>
-          <p className="text-sm leading-relaxed text-slate-400 sm:text-base">
-            Built to feel like macOS Control Center. Watch Still in action or toggle the interactive popover and hit{' '}
-            <strong className="font-medium text-slate-200">Start Cleaning</strong> to test the live pause timer.
+          <p className="text-base leading-relaxed text-slate-400">
+            Built to feel like macOS Control Center. Toggle your keyboard or trackpad independently, pick a preset or custom timer, and hit{' '}
+            <strong className="font-medium text-slate-200">Start Cleaning</strong> to preview the live cleaning overlay.
           </p>
 
-          <div className="space-y-3 pt-1">
+          <div className="space-y-3 pt-2">
             <div className="flex items-center gap-3 text-sm text-slate-300">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#A5D8FF]/15 text-xs font-bold text-[#A5D8FF]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#A5D8FF]/15 text-xs font-bold text-[#A5D8FF]">
                 1
               </span>
               <span>
@@ -124,7 +123,7 @@ export function DemoPanel({ onCleaningChange }: DemoPanelProps) {
               </span>
             </div>
             <div className="flex items-center gap-3 text-sm text-slate-300">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#A5D8FF]/15 text-xs font-bold text-[#A5D8FF]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#A5D8FF]/15 text-xs font-bold text-[#A5D8FF]">
                 2
               </span>
               <span>
@@ -132,7 +131,7 @@ export function DemoPanel({ onCleaningChange }: DemoPanelProps) {
               </span>
             </div>
             <div className="flex items-center gap-3 text-sm text-slate-300">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#A5D8FF]/15 text-xs font-bold text-[#A5D8FF]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#A5D8FF]/15 text-xs font-bold text-[#A5D8FF]">
                 3
               </span>
               <span>
@@ -142,9 +141,8 @@ export function DemoPanel({ onCleaningChange }: DemoPanelProps) {
           </div>
         </div>
 
-        {/* Right Column: Video Showcase + Interactive Still Popover */}
-        <div className="flex flex-col items-center justify-center gap-6 sm:flex-row lg:col-span-8 lg:justify-end">
-          <VideoPreviewCard />
+        {/* Right Column: Faithful Replica of the Real Still Popover */}
+        <div className="flex justify-center lg:col-span-7">
           <InteractivePopoverDemo onCleaningChange={onCleaningChange} />
         </div>
       </div>
