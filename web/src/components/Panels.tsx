@@ -16,10 +16,10 @@ import { InteractivePopoverDemo } from './InteractivePopoverDemo';
 interface HeroPanelProps {
   visitorOS: VisitorOS;
   onJumpToPanel: (index: number) => void;
-  onMacDownloadClick?: () => void;
+  onDownloadClick?: (platform: VisitorOS) => void;
 }
 
-export function HeroPanel({ visitorOS, onJumpToPanel, onMacDownloadClick }: HeroPanelProps) {
+export function HeroPanel({ visitorOS, onJumpToPanel, onDownloadClick }: HeroPanelProps) {
   const isMac = visitorOS === 'macos';
   const primaryUrl = isMac ? SITE_LINKS.macosDmgUrl : SITE_LINKS.windowsExeUrl;
   const primaryLabel = isMac ? 'Download for macOS' : 'Download for Windows';
@@ -52,9 +52,7 @@ export function HeroPanel({ visitorOS, onJumpToPanel, onMacDownloadClick }: Hero
           <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <a
               href={primaryUrl}
-              onClick={() => {
-                if (isMac) onMacDownloadClick?.();
-              }}
+              onClick={() => onDownloadClick?.(visitorOS)}
               className="inline-flex items-center gap-2.5 rounded-2xl bg-[#A5D8FF] px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_12px_35px_rgba(165,216,255,0.28)] transition-all hover:bg-[#8CC8FF] active:scale-[0.98] sm:text-[15px]"
             >
               {isMac ? (
@@ -388,10 +386,10 @@ export function PrivacyPanel() {
 
 export function DownloadPanel({
   visitorOS,
-  onMacDownloadClick,
+  onDownloadClick,
 }: {
   visitorOS: VisitorOS;
-  onMacDownloadClick?: () => void;
+  onDownloadClick?: (platform: VisitorOS) => void;
 }) {
   const isMac = visitorOS === 'macos';
 
@@ -439,7 +437,7 @@ export function DownloadPanel({
             <div className="mt-5 space-y-3">
               <a
                 href={SITE_LINKS.macosDmgUrl}
-                onClick={() => onMacDownloadClick?.()}
+                onClick={() => onDownloadClick?.('macos')}
                 className="block w-full rounded-xl bg-[#A5D8FF] py-3 text-center text-sm font-semibold text-slate-950 transition-all hover:bg-[#8CC8FF] active:scale-[0.98]"
               >
                 Download Still-macOS.dmg
@@ -489,6 +487,7 @@ export function DownloadPanel({
             <div className="mt-5 space-y-3">
               <a
                 href={SITE_LINKS.windowsExeUrl}
+                onClick={() => onDownloadClick?.('windows')}
                 className="block w-full rounded-xl bg-[#A5D8FF] py-3 text-center text-sm font-semibold text-slate-950 transition-all hover:bg-[#8CC8FF] active:scale-[0.98]"
               >
                 Download Still-Windows-x64.exe

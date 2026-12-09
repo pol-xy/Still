@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { detectVisitorOS, PANEL_ITEMS } from './config/site';
+import { detectVisitorOS, PANEL_ITEMS, type VisitorOS } from './config/site';
 import { TopNav } from './components/TopNav';
 import {
   HeroPanel,
@@ -8,7 +8,7 @@ import {
   PrivacyPanel,
   DownloadPanel,
 } from './components/Panels';
-import { MacInstallModal } from './components/MacInstallModal';
+import { InstallGuideModal } from './components/InstallGuideModal';
 
 const TOTAL_PANELS = PANEL_ITEMS.length;
 
@@ -16,7 +16,7 @@ export function App() {
   const visitorOS = useMemo(() => detectVisitorOS(), []);
   const [activeIndex, setActiveIndex] = useState(0);
   const [showScrollHint, setShowScrollHint] = useState(true);
-  const [showMacInstallModal, setShowMacInstallModal] = useState(false);
+  const [installModalPlatform, setInstallModalPlatform] = useState<VisitorOS | null>(null);
 
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
@@ -168,21 +168,21 @@ export function App() {
           <HeroPanel
             visitorOS={visitorOS}
             onJumpToPanel={goToPanel}
-            onMacDownloadClick={() => setShowMacInstallModal(true)}
+            onDownloadClick={(platform) => setInstallModalPlatform(platform)}
           />
           <DemoPanel onCleaningChange={handleCleaningChange} />
           <FeaturesPanel />
           <PrivacyPanel />
           <DownloadPanel
             visitorOS={visitorOS}
-            onMacDownloadClick={() => setShowMacInstallModal(true)}
+            onDownloadClick={(platform) => setInstallModalPlatform(platform)}
           />
         </div>
       </main>
 
-      <MacInstallModal
-        open={showMacInstallModal}
-        onClose={() => setShowMacInstallModal(false)}
+      <InstallGuideModal
+        platform={installModalPlatform}
+        onClose={() => setInstallModalPlatform(null)}
       />
 
       {/* Persistent Bottom Progress Bar & Scroll Hint */}
