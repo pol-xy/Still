@@ -19,7 +19,7 @@ final class OverlayWindowManager {
 
         buildWindows(for: controller)
 
-        if controller.config.lockTrackpad {
+        if controller.config.dimScreen && controller.config.lockTrackpad {
             hideCursorIfNeeded()
         }
 
@@ -51,7 +51,7 @@ final class OverlayWindowManager {
     }
 
     private func rebuildWindowsForScreenChange() {
-        guard let controller = activeController, controller.isCleaning, controller.config.dimScreen else {
+        guard let controller = activeController, controller.isCleaning else {
             return
         }
         for window in windows {

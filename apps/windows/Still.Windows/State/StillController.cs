@@ -325,11 +325,7 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
 
         _sessionStopwatch.Restart();
         _awakeManager.BeginKeepingAwake();
-
-        if (_config.DimScreen)
-        {
-            _overlayManager.Show(this);
-        }
+        _overlayManager.Show(this);
 
         _countdownTimer.Start();
     }
@@ -371,18 +367,6 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
     {
         EscHoldProgress = progress;
         IsHoldingEsc = isHolding;
-
-        if (!_config.DimScreen)
-        {
-            if (isHolding && _isCleaning)
-            {
-                _escapeHudManager.ShowOrUpdate(this);
-            }
-            else
-            {
-                _escapeHudManager.Hide();
-            }
-        }
     }
 
     private void NotifyConfigComputedProperties()

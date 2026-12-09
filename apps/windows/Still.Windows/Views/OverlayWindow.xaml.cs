@@ -31,8 +31,29 @@ public partial class OverlayWindow : Window
 
     private void RefreshOverlayState()
     {
+        bool dimScreen = _controller.Config.DimScreen;
+        RootBackdropGrid.Background = dimScreen
+            ? new SolidColorBrush(Color.FromArgb(0xED, 0x00, 0x00, 0x00))
+            : Brushes.Transparent;
+
+        if (dimScreen)
+        {
+            CenterCardBorder.Background = Brushes.Transparent;
+            CenterCardBorder.BorderBrush = Brushes.Transparent;
+            CenterCardBorder.BorderThickness = new Thickness(0);
+            CenterCardBorder.Padding = new Thickness(0);
+        }
+        else
+        {
+            CenterCardBorder.Background = new SolidColorBrush(Color.FromArgb(0xEB, 0x11, 0x18, 0x22));
+            CenterCardBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF));
+            CenterCardBorder.BorderThickness = new Thickness(1);
+            CenterCardBorder.Padding = new Thickness(28);
+        }
+
         if (!_isPrimaryDisplay)
         {
+            SecondaryCaption.Visibility = dimScreen ? Visibility.Visible : Visibility.Collapsed;
             return;
         }
 

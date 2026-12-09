@@ -5,11 +5,16 @@
         WindowStyle="None"
         ResizeMode="NoResize"
         AllowsTransparency="True"
-        Background="#ED000000"
+        Background="Transparent"
         Topmost="True"
         ShowInTaskbar="False"
         ShowActivated="False">
-    <Grid>
+    <Grid x:Name="RootBackdropGrid" Background="#ED000000">
+        <Border x:Name="CenterCardBorder"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                CornerRadius="24"
+                Padding="0">
         <StackPanel x:Name="PrimaryControlsPanel"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
@@ -82,6 +87,7 @@
                 </Button.Template>
             </Button>
         </StackPanel>
+        </Border>
 
         <TextBlock x:Name="SecondaryCaption"
                    Text="Still Cleaning Mode • Hold Esc for 3s to unlock"

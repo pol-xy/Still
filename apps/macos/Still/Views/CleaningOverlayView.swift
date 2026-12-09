@@ -6,68 +6,33 @@ struct CleaningOverlayView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.93)
-                .ignoresSafeArea()
+            if controller.config.dimScreen {
+                Color.black.opacity(0.93)
+                    .ignoresSafeArea()
+            } else {
+                Color.clear
+                    .ignoresSafeArea()
+            }
 
             if showsCenterControls {
-                VStack(spacing: 22) {
-                    ZStack {
-                        Circle()
-                            .stroke(Color.white.opacity(0.08), lineWidth: 5)
-
-                        Circle()
-                            .trim(from: 0, to: controller.countdownFractionRemaining)
-                            .stroke(
-                                StillPalette.iceBlueCTA.opacity(0.62),
-                                style: StrokeStyle(lineWidth: 5, lineCap: .round)
-                            )
-                            .rotationEffect(.degrees(-90))
-                            .animation(.easeOut(duration: 0.25), value: controller.countdownFractionRemaining)
-
-                        VStack(spacing: 4) {
-                            Image("MenuBarIcon")
-                                .renderingMode(.template)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 18, height: 18)
-                                .foregroundStyle(Color.white.opacity(0.50))
-
-                            Text(controller.ringCountdownLabel)
-                                .font(.system(size: 34, weight: .semibold, design: .rounded))
-                                .monospacedDigit()
-                                .foregroundStyle(Color.white.opacity(0.80))
+                centerTimerContent
+                    .padding(controller.config.dimScreen ? 0 : 28)
+                    .background {
+                        if !controller.config.dimScreen {
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .fill(.ultraThinMaterial)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                        .fill(StillPalette.popoverTint.opacity(0.78))
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                        .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
+                                )
+                                .shadow(color: Color.black.opacity(0.45), radius: 32, y: 12)
                         }
                     }
-                    .frame(width: 156, height: 156)
-
-                    escFeedbackSection
-
-                    if !controller.config.lockTrackpad {
-                        Button {
-                            controller.stopCleaning()
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "lock.open.fill")
-                                    .font(.system(size: 12, weight: .semibold))
-                                Text("Stop Cleaning")
-                                    .font(.system(size: 13, weight: .semibold))
-                            }
-                            .foregroundStyle(Color.white.opacity(0.88))
-                            .padding(.horizontal, 18)
-                            .padding(.vertical, 9)
-                            .background(
-                                Capsule()
-                                    .fill(Color.white.opacity(0.11))
-                                    .overlay(
-                                        Capsule()
-                                            .strokeBorder(Color.white.opacity(0.20), lineWidth: 1)
-                                    )
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            } else {
+            } else if controller.config.dimScreen {
                 VStack {
                     Spacer()
                     Text("Still Cleaning Mode • Hold Esc for 3s to unlock")
@@ -78,6 +43,66 @@ struct CleaningOverlayView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private var centerTimerContent: some View {
+        VStack(spacing: 22) {
+            ZStack {
+                Circle()
+                    .stroke(Color.white.opacity(0.08), lineWidth: 5)
+
+                Circle()
+                    .trim(from: 0, to: controller.countdownFractionRemaining)
+                    .stroke(
+                        StillPalette.iceBlueCTA.opacity(0.62),
+                        style: StrokeStyle(lineWidth: 5, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(-90))
+                    .animation(.easeOut(duration: 0.25), value: controller.countdownFractionRemaining)
+
+                VStack(spacing: 4) {
+                    Image("MenuBarIcon")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 18, height: 18)
+                        .foregroundStyle(Color.white.opacity(0.50))
+
+                    Text(controller.ringCountdownLabel)
+                        .font(.system(size: 34, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.white.opacity(0.80))
+                }
+            }
+            .frame(width: 156, height: 156)
+
+            escFeedbackSection
+
+            if !controller.config.lockTrackpad {
+                Button {
+                    controller.stopCleaning()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "lock.open.fill")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text("Stop Cleaning")
+                            .font(.system(size: 13, weight: .semibold))
+                    }
+                    .foregroundStyle(Color.white.opacity(0.88))
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 9)
+                    .background(
+                        Capsule()
+                            .fill(Color.white.opacity(0.11))
+                            .overlay(
+                                Capsule()
+                                    .strokeBorder(Color.white.opacity(0.20), lineWidth: 1)
+                            )
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 
     private var escFeedbackSection: some View {

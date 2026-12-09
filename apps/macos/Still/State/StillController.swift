@@ -154,10 +154,7 @@ final class StillController {
         sessionEndUptime = now + TimeInterval(duration)
 
         awakeManager.beginKeepingAwake()
-
-        if config.dimScreen {
-            overlayManager.show(controller: self)
-        }
+        overlayManager.show(controller: self)
 
         startCountdownTimer()
     }
@@ -236,14 +233,6 @@ final class StillController {
             guard let self else { return }
             self.escHoldProgress = progress
             self.isHoldingEsc = holding
-
-            if !self.config.dimScreen {
-                if holding && self.isCleaning {
-                    self.escapeHUDManager.showOrUpdate(controller: self)
-                } else {
-                    self.escapeHUDManager.hide()
-                }
-            }
         }
     }
 

@@ -24,7 +24,7 @@ public sealed class OverlayWindowManager : IDisposable
 
         BuildWindows(controller);
 
-        if (controller.Config.LockTrackpad)
+        if (controller.Config.DimScreen && controller.Config.LockTrackpad)
         {
             HideCursorIfNeeded();
         }
@@ -64,7 +64,7 @@ public sealed class OverlayWindowManager : IDisposable
 
     private void OnDisplaySettingsChanged(object? sender, EventArgs e)
     {
-        if (_activeController is not { IsCleaning: true } controller || !controller.Config.DimScreen)
+        if (_activeController is not { IsCleaning: true } controller)
         {
             return;
         }
