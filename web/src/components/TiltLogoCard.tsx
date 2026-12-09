@@ -76,12 +76,12 @@ export function TiltLogoCard() {
         ref={wrapperRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="relative cursor-pointer p-4 sm:p-6"
+        className="relative flex cursor-pointer flex-col items-center p-4 sm:p-6"
         style={{ perspective: '900px' }}
       >
         <div
           ref={squircleRef}
-          className="still-squircle relative flex h-48 w-48 items-center justify-center sm:h-56 sm:w-56"
+          className="still-squircle relative mx-auto flex h-48 w-48 items-center justify-center sm:h-56 sm:w-56"
         >
           {/* Subtle Top Gloss Highlight */}
           <div className="pointer-events-none absolute inset-0 rounded-[26%] bg-gradient-to-br from-white/25 via-transparent to-transparent" />
