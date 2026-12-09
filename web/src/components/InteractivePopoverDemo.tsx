@@ -612,9 +612,8 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
         </p>
       </div>
 
-      {/* Simulated 93% Dark Dim Screen Overlay (portaled to body so transform ancestors never trap fixed positioning) */}
+      {/* Simulated Cleaning Timer Overlay (dimmed when Dim Screen is ON, clear frosted card when OFF) */}
       {isCleaning &&
-        dimScreen &&
         createPortal(
           <div
             role="dialog"
@@ -622,9 +621,15 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
             aria-label="Simulated Cleaning Mode Overlay"
             className="fixed inset-0 z-50 flex items-center justify-center p-6"
           >
-            <div className="absolute inset-0 bg-[#020408]/93 backdrop-blur-md" />
+            {dimScreen && (
+              <div className="absolute inset-0 bg-[#020408]/93 backdrop-blur-md" />
+            )}
 
-            <div className="relative z-10 flex max-w-sm flex-col items-center text-center">
+            <div
+              className={`relative z-10 flex max-w-sm flex-col items-center text-center ${
+                dimScreen ? '' : 'still-popover rounded-[24px] p-7'
+              }`}
+            >
               <div className="relative mb-6 flex h-40 w-40 items-center justify-center">
                 <svg className="h-full w-full -rotate-90" viewBox="0 0 160 160">
                   <circle
@@ -692,28 +697,6 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
                   </button>
                 </div>
               )}
-            </div>
-          </div>,
-          document.body,
-        )}
-
-      {/* Floating Esc HUD (when Dim Screen is OFF and user holds Esc) */}
-      {isCleaning &&
-        !dimScreen &&
-        isHoldingEsc &&
-        createPortal(
-          <div className="still-popover fixed bottom-10 left-1/2 z-50 flex w-60 -translate-x-1/2 items-center gap-3 rounded-full border border-[#84CAFA]/45 px-4 py-2.5">
-            <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-full border-2 border-[#A5D8FF] font-mono text-[10px] font-bold text-white">
-              esc
-            </span>
-            <div className="min-w-0 flex-1 text-left">
-              <div className="text-xs font-semibold text-white">Hold Esc to Unlock...</div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/12">
-                <div
-                  className="h-full rounded-full bg-[#A5D8FF]"
-                  style={{ width: `${Math.max(8, escProgress * 100)}%` }}
-                />
-              </div>
             </div>
           </div>,
           document.body,
