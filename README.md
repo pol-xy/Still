@@ -10,14 +10,6 @@
 </p>
 
 <p align="center">
-  <a href="https://still-clean.vercel.app"><strong>🌐 Live Website &amp; Interactive Demo</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/pol-xy/Still/releases/latest"><strong>⬇️ Download Latest Release</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/pol-xy/Still/issues"><strong>🐛 Report Issue</strong></a>
-</p>
-
-<p align="center">
   <a href="https://still-clean.vercel.app">
     <img src="https://img.shields.io/badge/Website-still--clean.vercel.app-0A0F16?style=flat-square&logo=vercel&logoColor=A5D8FF" alt="Live Website" />
   </a>
