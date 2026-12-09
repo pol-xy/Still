@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BFD2E2" />
+      <stop offset="42%" stop-color="#6C8096" />
+      <stop offset="82%" stop-color="#2B3B4E" />
+      <stop offset="100%" stop-color="#1D2838" />
+    </linearGradient>
+    <linearGradient id="rim" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0A0F16" stop-opacity="0.45" />
+    </linearGradient>
+    <linearGradient id="bars" x1="17" y1="17" x2="45" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DCE8F4" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15.5" fill="url(#bg)" stroke="url(#rim)" stroke-width="1.5" />
+  <rect x="17" y="17" width="10.5" height="31" rx="4.6" fill="url(#bars)" />
+  <rect x="33.5" y="17" width="10.5" height="31" rx="4.6" fill="url(#bars)" />
+  <path d="M50 8.5L51.6 13.4L56.5 15L51.6 16.6L50 21.5L48.4 16.6L43.5 15L48.4 13.4L50 8.5Z" fill="#FFFFFF" />
+</svg>

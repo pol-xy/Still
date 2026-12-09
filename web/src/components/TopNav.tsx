@@ -19,15 +19,13 @@ export function TopNav({ activeIndex, onJumpToPanel }: TopNavProps) {
           onClick={() => onJumpToPanel(0)}
           className="group flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A5D8FF] rounded-lg"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-gradient-to-br from-[#9BB3C9] via-[#4C6178] to-[#223042] shadow-inner">
-            <img
-              src="/still-menubar-icon.svg"
-              alt=""
-              width={15}
-              height={15}
-              className="h-3.75 w-3.75 brightness-0 invert"
-            />
-          </div>
+          <img
+            src="/favicon.svg"
+            alt="Still logo"
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-[8px] shadow-md"
+          />
           <span className="text-[15px] font-semibold tracking-tight text-white">
             Still
           </span>
