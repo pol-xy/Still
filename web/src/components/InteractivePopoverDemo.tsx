@@ -154,15 +154,56 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
       if (escIntervalRef.current !== null) {
         window.clearInterval(escIntervalRef.current);
       }
+      stopHoldStep();
     };
   }, []);
 
+  const holdTimeoutRef = useRef<number | null>(null);
+  const holdIntervalRef = useRef<number | null>(null);
+  const holdStartedAtRef = useRef<number>(0);
+  const didPointerStepRef = useRef<boolean>(false);
+
   const stepCustom = (delta: number) => {
     if (customUnit === 'sec') {
-      setCustomValue((v) => Math.min(900, Math.max(5, v + delta * 5)));
+      setCustomValue((v) => Math.min(900, Math.max(5, v + delta)));
     } else {
       setCustomValue((v) => Math.min(15, Math.max(1, v + delta)));
     }
+  };
+
+  const stopHoldStep = () => {
+    if (holdTimeoutRef.current !== null) {
+      window.clearTimeout(holdTimeoutRef.current);
+      holdTimeoutRef.current = null;
+    }
+    if (holdIntervalRef.current !== null) {
+      window.clearInterval(holdIntervalRef.current);
+      holdIntervalRef.current = null;
+    }
+  };
+
+  const startHoldStep = (direction: -1 | 1) => {
+    stopHoldStep();
+    didPointerStepRef.current = true;
+    holdStartedAtRef.current = performance.now();
+    stepCustom(direction);
+
+    holdTimeoutRef.current = window.setTimeout(() => {
+      holdIntervalRef.current = window.setInterval(() => {
+        const heldMs = performance.now() - holdStartedAtRef.current;
+        const stepSize = customUnit === 'sec' && heldMs > 1200 ? 5 : 1;
+        stepCustom(direction * stepSize);
+
+        if (heldMs > 900 && holdIntervalRef.current !== null) {
+          window.clearInterval(holdIntervalRef.current);
+          holdIntervalRef.current = window.setInterval(() => {
+            const elapsed = performance.now() - holdStartedAtRef.current;
+            const fastStep = customUnit === 'sec' && elapsed > 1400 ? 5 : 1;
+            stepCustom(direction * fastStep);
+          }, 42);
+        }
+      }, 90);
+    }, 320);
   };
 
   const switchUnit = (nextUnit: Unit) => {
@@ -446,9 +487,22 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => stepCustom(-1)}
+                      onPointerDown={(e) => {
+                        if (e.button !== 0) return;
+                        startHoldStep(-1);
+                      }}
+                      onPointerUp={stopHoldStep}
+                      onPointerLeave={stopHoldStep}
+                      onPointerCancel={stopHoldStep}
+                      onClick={() => {
+                        if (didPointerStepRef.current) {
+                          didPointerStepRef.current = false;
+                          return;
+                        }
+                        stepCustom(-1);
+                      }}
                       aria-label="Decrease duration"
-                      className="flex h-6.5 w-6 items-center justify-center rounded-[6px] bg-white/[0.07] text-white/80 hover:bg-white/[0.14]"
+                      className="flex h-6.5 w-6 items-center justify-center rounded-[6px] bg-white/[0.07] text-white/80 hover:bg-white/[0.14] active:scale-95"
                     >
                       <Minus size={11} weight="bold" />
                     </button>
@@ -458,11 +512,12 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
                     <input
                       id="demo-custom-value"
                       type="number"
+                      inputMode="numeric"
                       min={1}
                       max={900}
                       value={customValue}
                       onChange={(e) => setCustomValue(Number(e.target.value) || 0)}
-                      className={`tabular-nums h-6.5 w-13 rounded-[6px] border bg-white/[0.08] text-center text-[13px] font-semibold text-white focus:outline-none ${
+                      className={`no-spinner tabular-nums h-6.5 w-13 rounded-[6px] border bg-white/[0.08] text-center text-[13px] font-semibold text-white focus:outline-none ${
                         isCustomValid
                           ? 'border-white/[0.14] focus:border-[#A5D8FF]'
                           : 'border-amber-400/60'
@@ -470,9 +525,22 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
                     />
                     <button
                       type="button"
-                      onClick={() => stepCustom(1)}
+                      onPointerDown={(e) => {
+                        if (e.button !== 0) return;
+                        startHoldStep(1);
+                      }}
+                      onPointerUp={stopHoldStep}
+                      onPointerLeave={stopHoldStep}
+                      onPointerCancel={stopHoldStep}
+                      onClick={() => {
+                        if (didPointerStepRef.current) {
+                          didPointerStepRef.current = false;
+                          return;
+                        }
+                        stepCustom(1);
+                      }}
                       aria-label="Increase duration"
-                      className="flex h-6.5 w-6 items-center justify-center rounded-[6px] bg-white/[0.07] text-white/80 hover:bg-white/[0.14]"
+                      className="flex h-6.5 w-6 items-center justify-center rounded-[6px] bg-white/[0.07] text-white/80 hover:bg-white/[0.14] active:scale-95"
                     >
                       <Plus size={11} weight="bold" />
                     </button>
