@@ -612,25 +612,18 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onPointerDown={beginEscHold}
-                  onPointerUp={stopEscHold}
-                  onPointerLeave={stopEscHold}
-                  className="rounded-full border border-[#A5D8FF]/35 bg-[#A5D8FF]/15 px-5 py-2 text-xs font-semibold text-[#A5D8FF] transition-all hover:bg-[#A5D8FF]/25"
-                >
-                  Hold Esc (3s)
-                </button>
-                <button
-                  type="button"
-                  onClick={stopCleaning}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/11 px-5 py-2 text-xs font-semibold text-white/90 transition-all hover:bg-white/20"
-                >
-                  <LockSimpleOpen size={13} weight="bold" />
-                  <span>Stop Cleaning</span>
-                </button>
-              </div>
+              {!lockTrackpad && (
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={stopCleaning}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/11 px-5 py-2 text-xs font-semibold text-white/90 transition-all hover:bg-white/20"
+                  >
+                    <LockSimpleOpen size={13} weight="bold" />
+                    <span>Stop Cleaning</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>,
           document.body,
