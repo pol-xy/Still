@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Keyboard,
   HandTap,
@@ -543,112 +544,119 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
         </p>
       </div>
 
-      {/* Simulated 93% Dark Dim Screen Overlay (when Dim Screen is ON) */}
-      {isCleaning && dimScreen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Simulated Cleaning Mode Overlay"
-          className="fixed inset-0 z-50 flex items-center justify-center p-6"
-        >
-          <div className="absolute inset-0 bg-[#020408]/93 backdrop-blur-md" />
+      {/* Simulated 93% Dark Dim Screen Overlay (portaled to body so transform ancestors never trap fixed positioning) */}
+      {isCleaning &&
+        dimScreen &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Simulated Cleaning Mode Overlay"
+            className="fixed inset-0 z-50 flex items-center justify-center p-6"
+          >
+            <div className="absolute inset-0 bg-[#020408]/93 backdrop-blur-md" />
 
-          <div className="relative z-10 flex max-w-sm flex-col items-center text-center">
-            <div className="relative mb-6 flex h-40 w-40 items-center justify-center">
-              <svg className="h-full w-full -rotate-90" viewBox="0 0 160 160">
-                <circle
-                  cx="80"
-                  cy="80"
-                  r="70"
-                  stroke="rgba(255,255,255,0.08)"
-                  strokeWidth="5"
-                  fill="none"
+            <div className="relative z-10 flex max-w-sm flex-col items-center text-center">
+              <div className="relative mb-6 flex h-40 w-40 items-center justify-center">
+                <svg className="h-full w-full -rotate-90" viewBox="0 0 160 160">
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r="70"
+                    stroke="rgba(255,255,255,0.08)"
+                    strokeWidth="5"
+                    fill="none"
+                  />
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r="70"
+                    stroke="rgba(165,216,255,0.68)"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    fill="none"
+                    strokeDasharray={overlayCircumference}
+                    strokeDashoffset={overlayCircumference * (1 - fractionRemaining)}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+                  <img
+                    src="/still-menubar-icon.svg"
+                    alt=""
+                    width={18}
+                    height={18}
+                    className="h-4.5 w-4.5 opacity-55 brightness-0 invert"
+                  />
+                  <span className="tabular-nums text-[34px] font-semibold tracking-tight text-white/85">
+                    {formatClock(remainingSeconds)}
+                  </span>
+                </div>
+              </div>
+
+              <p
+                className={`mb-2.5 text-[13px] font-medium ${
+                  isHoldingEsc ? 'text-[#A5D8FF]' : 'text-white/45'
+                }`}
+              >
+                {isHoldingEsc
+                  ? 'Keep holding Esc to unlock...'
+                  : 'Hold Esc for 3s to unlock'}
+              </p>
+
+              <div className="mb-6 h-[5px] w-42 overflow-hidden rounded-full bg-white/[0.08]">
+                <div
+                  className="h-full rounded-full bg-[#A5D8FF]"
+                  style={{
+                    width: isHoldingEsc ? `${Math.max(8, escProgress * 100)}%` : '0%',
+                  }}
                 />
-                <circle
-                  cx="80"
-                  cy="80"
-                  r="70"
-                  stroke="rgba(165,216,255,0.68)"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  fill="none"
-                  strokeDasharray={overlayCircumference}
-                  strokeDashoffset={overlayCircumference * (1 - fractionRemaining)}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                <img
-                  src="/still-menubar-icon.svg"
-                  alt=""
-                  width={18}
-                  height={18}
-                  className="h-4.5 w-4.5 opacity-55 brightness-0 invert"
-                />
-                <span className="tabular-nums text-[34px] font-semibold tracking-tight text-white/85">
-                  {formatClock(remainingSeconds)}
-                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onPointerDown={beginEscHold}
+                  onPointerUp={stopEscHold}
+                  onPointerLeave={stopEscHold}
+                  className="rounded-full border border-[#A5D8FF]/35 bg-[#A5D8FF]/15 px-5 py-2 text-xs font-semibold text-[#A5D8FF] transition-all hover:bg-[#A5D8FF]/25"
+                >
+                  Hold Esc (3s)
+                </button>
+                <button
+                  type="button"
+                  onClick={stopCleaning}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/11 px-5 py-2 text-xs font-semibold text-white/90 transition-all hover:bg-white/20"
+                >
+                  <LockSimpleOpen size={13} weight="bold" />
+                  <span>Stop Cleaning</span>
+                </button>
               </div>
             </div>
-
-            <p
-              className={`mb-2.5 text-[13px] font-medium ${
-                isHoldingEsc ? 'text-[#A5D8FF]' : 'text-white/45'
-              }`}
-            >
-              {isHoldingEsc
-                ? 'Keep holding Esc to unlock...'
-                : 'Hold Esc for 3s to unlock'}
-            </p>
-
-            <div className="mb-6 h-[5px] w-42 overflow-hidden rounded-full bg-white/[0.08]">
-              <div
-                className="h-full rounded-full bg-[#A5D8FF]"
-                style={{
-                  width: isHoldingEsc ? `${Math.max(8, escProgress * 100)}%` : '0%',
-                }}
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              <button
-                type="button"
-                onPointerDown={beginEscHold}
-                onPointerUp={stopEscHold}
-                onPointerLeave={stopEscHold}
-                className="rounded-full border border-[#A5D8FF]/35 bg-[#A5D8FF]/15 px-5 py-2 text-xs font-semibold text-[#A5D8FF] transition-all hover:bg-[#A5D8FF]/25"
-              >
-                Hold Esc (3s)
-              </button>
-              <button
-                type="button"
-                onClick={stopCleaning}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/11 px-5 py-2 text-xs font-semibold text-white/90 transition-all hover:bg-white/20"
-              >
-                <LockSimpleOpen size={13} weight="bold" />
-                <span>Stop Cleaning</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
 
       {/* Floating Esc HUD (when Dim Screen is OFF and user holds Esc) */}
-      {isCleaning && !dimScreen && isHoldingEsc && (
-        <div className="still-popover fixed bottom-10 left-1/2 z-50 flex w-60 -translate-x-1/2 items-center gap-3 rounded-full border border-[#84CAFA]/45 px-4 py-2.5">
-          <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-full border-2 border-[#A5D8FF] font-mono text-[10px] font-bold text-white">
-            esc
-          </span>
-          <div className="min-w-0 flex-1 text-left">
-            <div className="text-xs font-semibold text-white">Hold Esc to Unlock...</div>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/12">
-              <div
-                className="h-full rounded-full bg-[#A5D8FF]"
-                style={{ width: `${Math.max(8, escProgress * 100)}%` }}
-              />
+      {isCleaning &&
+        !dimScreen &&
+        isHoldingEsc &&
+        createPortal(
+          <div className="still-popover fixed bottom-10 left-1/2 z-50 flex w-60 -translate-x-1/2 items-center gap-3 rounded-full border border-[#84CAFA]/45 px-4 py-2.5">
+            <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-full border-2 border-[#A5D8FF] font-mono text-[10px] font-bold text-white">
+              esc
+            </span>
+            <div className="min-w-0 flex-1 text-left">
+              <div className="text-xs font-semibold text-white">Hold Esc to Unlock...</div>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/12">
+                <div
+                  className="h-full rounded-full bg-[#A5D8FF]"
+                  style={{ width: `${Math.max(8, escProgress * 100)}%` }}
+                />
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
