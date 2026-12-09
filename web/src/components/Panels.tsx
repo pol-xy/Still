@@ -435,7 +435,7 @@ export function DownloadPanel({ visitorOS }: { visitorOS: VisitorOS }) {
               </a>
 
               <div className="setup-accordion border-t border-white/10 pt-3">
-                <details open>
+                <details>
                   <summary className="text-[11.5px] font-medium text-slate-300 hover:text-white">
                     <CaretDown size={12} weight="bold" className="accordion-chevron shrink-0 text-[#A5D8FF]" />
                     <span>First-run Gatekeeper &amp; Accessibility setup</span>
