@@ -16,9 +16,10 @@ import { InteractivePopoverDemo } from './InteractivePopoverDemo';
 interface HeroPanelProps {
   visitorOS: VisitorOS;
   onJumpToPanel: (index: number) => void;
+  onMacDownloadClick?: () => void;
 }
 
-export function HeroPanel({ visitorOS, onJumpToPanel }: HeroPanelProps) {
+export function HeroPanel({ visitorOS, onJumpToPanel, onMacDownloadClick }: HeroPanelProps) {
   const isMac = visitorOS === 'macos';
   const primaryUrl = isMac ? SITE_LINKS.macosDmgUrl : SITE_LINKS.windowsExeUrl;
   const primaryLabel = isMac ? 'Download for macOS' : 'Download for Windows';
@@ -51,6 +52,9 @@ export function HeroPanel({ visitorOS, onJumpToPanel }: HeroPanelProps) {
           <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <a
               href={primaryUrl}
+              onClick={() => {
+                if (isMac) onMacDownloadClick?.();
+              }}
               className="inline-flex items-center gap-2.5 rounded-2xl bg-[#A5D8FF] px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_12px_35px_rgba(165,216,255,0.28)] transition-all hover:bg-[#8CC8FF] active:scale-[0.98] sm:text-[15px]"
             >
               {isMac ? (
@@ -382,7 +386,13 @@ export function PrivacyPanel() {
   );
 }
 
-export function DownloadPanel({ visitorOS }: { visitorOS: VisitorOS }) {
+export function DownloadPanel({
+  visitorOS,
+  onMacDownloadClick,
+}: {
+  visitorOS: VisitorOS;
+  onMacDownloadClick?: () => void;
+}) {
   const isMac = visitorOS === 'macos';
 
   return (
@@ -429,6 +439,7 @@ export function DownloadPanel({ visitorOS }: { visitorOS: VisitorOS }) {
             <div className="mt-5 space-y-3">
               <a
                 href={SITE_LINKS.macosDmgUrl}
+                onClick={() => onMacDownloadClick?.()}
                 className="block w-full rounded-xl bg-[#A5D8FF] py-3 text-center text-sm font-semibold text-slate-950 transition-all hover:bg-[#8CC8FF] active:scale-[0.98]"
               >
                 Download Still-macOS.dmg
