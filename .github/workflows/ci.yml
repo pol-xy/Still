@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  macos:
+    name: macOS App & Unit Tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build & Test Still (macOS)
+        run: |
+          xcodebuild test \
+            -project apps/macos/Still.xcodeproj \
+            -scheme Still \
+            -destination 'platform=macOS'
+
+  windows:
+    name: Windows WPF App & Unit Tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore Dependencies
+        run: dotnet restore apps/windows/Still.Windows.sln
+
+      - name: Run Windows Unit Tests
+        run: dotnet test apps/windows/Still.Windows.sln -c Release --no-restore
+
+      - name: Build Windows WPF App
+        run: dotnet build apps/windows/Still.Windows/Still.Windows.csproj -c Release --no-restore
+
+  web:
+    name: Landing Page Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Production Bundle
+        run: npm run build

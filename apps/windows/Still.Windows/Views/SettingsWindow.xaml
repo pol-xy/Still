@@ -1,0 +1,80 @@
+<Window x:Class="Still.Windows.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Still Settings"
+        Width="420"
+        Height="340"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F1620">
+    <StackPanel Margin="22,18">
+        <TextBlock Text="Still Settings"
+                   Foreground="White"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   Margin="0,0,0,16" />
+
+        <Border Background="#12FFFFFF"
+                BorderBrush="#1AFFFFFF"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14,12"
+                Margin="0,0,0,14">
+            <StackPanel>
+                <CheckBox x:Name="LaunchAtStartupCheckBox"
+                          Content="Launch Still at Windows Startup"
+                          Foreground="White"
+                          FontSize="13"
+                          Checked="OnLaunchAtStartupChanged"
+                          Unchecked="OnLaunchAtStartupChanged" />
+
+                <TextBlock x:Name="StartupErrorText"
+                           Foreground="#FBBF24"
+                           FontSize="11"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Visibility="Collapsed" />
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Startup Lock Duration"
+                               Foreground="#CCFFFFFF"
+                               FontSize="13"
+                               VerticalAlignment="Center" />
+                    <ComboBox x:Name="StartupDurationCombo"
+                              Grid.Column="1"
+                              Width="170"
+                              SelectionChanged="OnStartupDurationChanged" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border Background="#12FFFFFF"
+                BorderBrush="#1AFFFFFF"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14,12">
+            <StackPanel>
+                <TextBlock Text="Failsafes"
+                           Foreground="#99FFFFFF"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,8" />
+                <TextBlock Text="• Emergency Unlock: Hold Esc continuously for 3 seconds"
+                           Foreground="#D9FFFFFF"
+                           FontSize="12"
+                           Margin="0,0,0,4" />
+                <TextBlock Text="• OS Security Interrupt: Ctrl + Alt + Del always remains active"
+                           Foreground="#D9FFFFFF"
+                           FontSize="12"
+                           Margin="0,0,0,4" />
+                <TextBlock Text="• Auto-Unlock: Unhooks automatically on timer end, sleep, or exit"
+                           Foreground="#D9FFFFFF"
+                           FontSize="12" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Window>

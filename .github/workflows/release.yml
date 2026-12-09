@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-macos:
+    name: Package Universal macOS .dmg
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install create-dmg
+        run: brew install create-dmg
+
+      - name: Build Universal App & Package DMG
+        run: ./scripts/package-macos-dmg.sh
+
+      - name: Upload Still-macOS.dmg
+        uses: actions/upload-artifact@v4
+        with:
+          name: Still-macOS-dmg
+          path: dist/Still-macOS.dmg
+          if-no-files-found: error
+
+  package-windows:
+    name: Package Standalone Windows .exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Run Unit Tests
+        run: dotnet test apps/windows/Still.Windows.sln -c Release
+
+      - name: Publish Single-File Still-Windows-x64.exe
+        shell: pwsh
+        run: |
+          dotnet publish apps/windows/Still.Windows/Still.Windows.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -o dist/win-publish
+
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item dist/win-publish/Still.exe dist/Still-Windows-x64.exe -Force
+
+      - name: Upload Still-Windows-x64.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Still-Windows-exe
+          path: dist/Still-Windows-x64.exe
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [package-macos, package-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Release Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA-256 Checksums
+        run: |
+          cd release-assets
+          sha256sum Still-macOS.dmg Still-Windows-x64.exe > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/Still-macOS.dmg
+            release-assets/Still-Windows-x64.exe
+            release-assets/SHA256SUMS.txt
+          body: |
+            ### Downloads
+            - **macOS (Universal — Apple Silicon & Intel, macOS 14.0+):** `Still-macOS.dmg`
+            - **Windows (Standalone x64 — Windows 10 & 11, no .NET install required):** `Still-Windows-x64.exe`
+
+            ### First-Run Setup Notes
+            - **macOS:** Drag `Still.app` to **Applications** and open it once. Because this open-source build is unsigned, go to **System Settings → Privacy & Security → Open Anyway**, then enable **Still** in **System Settings → Privacy & Security → Accessibility**.
+            - **Windows:** On first launch, click **More info → Run anyway** on the Windows SmartScreen prompt.

@@ -1,0 +1,471 @@
+<Window x:Class="Still.Windows.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Still"
+        Width="316"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Deactivated="OnWindowDeactivated">
+    <Border CornerRadius="16"
+            Background="#F0131B24"
+            BorderBrush="#24FFFFFF"
+            BorderThickness="1"
+            Padding="18,16"
+            Margin="6">
+        <StackPanel>
+            <!-- Header -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <TextBlock Text="Still"
+                               Foreground="White"
+                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                               FontSize="20"
+                               FontWeight="Bold" />
+                    <Border x:Name="StatusPillBorder"
+                            CornerRadius="10"
+                            Background="#5B1C6B40"
+                            BorderBrush="#593DC775"
+                            BorderThickness="1"
+                            Padding="9,3"
+                            Margin="0,6,0,0"
+                            HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="StatusDot"
+                                     Width="6"
+                                     Height="6"
+                                     Fill="#59E08C"
+                                     VerticalAlignment="Center"
+                                     Margin="0,0,5,0" />
+                            <TextBlock x:Name="StatusPillText"
+                                       Text="Ready"
+                                       Foreground="#59E08C"
+                                       FontSize="11.5"
+                                       FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Button x:Name="InfoButton"
+                        Grid.Column="1"
+                        Click="OnToggleInfoClick"
+                        Cursor="Hand"
+                        Width="28"
+                        Height="28"
+                        VerticalAlignment="Center"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ToolTip="Cleaning tips &amp; hardware notes">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Width="24"
+                                    Height="24"
+                                    CornerRadius="12"
+                                    BorderBrush="#88FFFFFF"
+                                    BorderThickness="1.3"
+                                    Background="Transparent">
+                                <TextBlock x:Name="InfoGlyph"
+                                           Text="{TemplateBinding Content}"
+                                           Foreground="#B8FFFFFF"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                    i
+                </Button>
+            </Grid>
+
+            <Border Height="1" Background="#15FFFFFF" Margin="0,14" />
+
+            <!-- State A: Ready / Setup -->
+            <StackPanel x:Name="ReadySetupPanel">
+                <!-- 2-Column Bento Grid -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Keyboard Card -->
+                    <Border x:Name="KeyboardCardBorder"
+                            Grid.Column="0"
+                            CornerRadius="13"
+                            Padding="13"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnKeyboardCardClick">
+                        <StackPanel>
+                            <Border Width="24"
+                                    Height="16"
+                                    CornerRadius="3"
+                                    BorderBrush="White"
+                                    BorderThickness="1.5"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,2,0,10">
+                                <TextBlock Text="⋯"
+                                           Foreground="White"
+                                           FontSize="11"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Margin="0,-3,0,0" />
+                            </Border>
+                            <TextBlock x:Name="KeyboardTitleText"
+                                       Text="Keyboard"
+                                       Foreground="White"
+                                       FontSize="14"
+                                       FontWeight="Bold" />
+                            <TextBlock Text="Keys &amp; shortcuts"
+                                       Foreground="#85FFFFFF"
+                                       FontSize="11.5"
+                                       Margin="0,2,0,10" />
+                            <Border x:Name="KeyboardBadgeBorder"
+                                    CornerRadius="9"
+                                    Padding="9,3"
+                                    HorizontalAlignment="Left">
+                                <TextBlock x:Name="KeyboardBadgeText"
+                                           Text="Selected"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Trackpad Card -->
+                    <Border x:Name="TrackpadCardBorder"
+                            Grid.Column="2"
+                            CornerRadius="13"
+                            Padding="13"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnTrackpadCardClick">
+                        <StackPanel>
+                            <Border Width="22"
+                                    Height="16"
+                                    CornerRadius="3.5"
+                                    BorderBrush="White"
+                                    BorderThickness="1.5"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,2,0,10" />
+                            <TextBlock x:Name="TrackpadTitleText"
+                                       Text="Trackpad"
+                                       Foreground="White"
+                                       FontSize="14"
+                                       FontWeight="Bold" />
+                            <TextBlock Text="Gestures &amp; clicks"
+                                       Foreground="#85FFFFFF"
+                                       FontSize="11.5"
+                                       Margin="0,2,0,10" />
+                            <Border x:Name="TrackpadBadgeBorder"
+                                    CornerRadius="9"
+                                    Padding="9,3"
+                                    HorizontalAlignment="Left">
+                                <TextBlock x:Name="TrackpadBadgeText"
+                                           Text="Selected"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Lock Duration -->
+                <Grid Margin="0,14,0,7">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="LOCK DURATION"
+                               Foreground="#7AFFFFFF"
+                               FontSize="10.5"
+                               FontWeight="SemiBold" />
+                    <TextBlock x:Name="CustomRangeHintText"
+                               Grid.Column="1"
+                               Text="5s – 15m"
+                               Foreground="#6BFFFFFF"
+                               FontSize="10.5"
+                               Visibility="Collapsed" />
+                </Grid>
+
+                <Border CornerRadius="17"
+                        Background="#10FFFFFF"
+                        BorderBrush="#16FFFFFF"
+                        BorderThickness="1"
+                        Padding="3">
+                    <UniformGrid Columns="5">
+                        <Border x:Name="Preset30Border" CornerRadius="14" Height="28" Cursor="Hand" MouseLeftButtonUp="OnPreset30Click">
+                            <TextBlock x:Name="Preset30Text" Text="30s" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="Preset1mBorder" CornerRadius="14" Height="28" Cursor="Hand" MouseLeftButtonUp="OnPreset1mClick">
+                            <TextBlock x:Name="Preset1mText" Text="1m" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="Preset2mBorder" CornerRadius="14" Height="28" Cursor="Hand" MouseLeftButtonUp="OnPreset2mClick">
+                            <TextBlock x:Name="Preset2mText" Text="2m" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="Preset3mBorder" CornerRadius="14" Height="28" Cursor="Hand" MouseLeftButtonUp="OnPreset3mClick">
+                            <TextBlock x:Name="Preset3mText" Text="3m" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="PresetCustomBorder" CornerRadius="14" Height="28" Cursor="Hand" MouseLeftButtonUp="OnPresetCustomClick">
+                            <TextBlock x:Name="PresetCustomText" Text="Custom" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </UniformGrid>
+                </Border>
+
+                <!-- Expandable Custom Row -->
+                <Border x:Name="CustomInputRow"
+                        CornerRadius="10"
+                        Background="#0BFFFFFF"
+                        BorderBrush="#14FFFFFF"
+                        BorderThickness="1"
+                        Padding="10,8"
+                        Margin="0,8,0,0"
+                        Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="24" Height="26" CornerRadius="6" Background="#14FFFFFF" Cursor="Hand" MouseLeftButtonUp="OnStepMinusClick">
+                                <TextBlock Text="−" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBox x:Name="CustomValueTextBox"
+                                     Width="52"
+                                     Height="26"
+                                     Margin="4,0"
+                                     Background="#16FFFFFF"
+                                     Foreground="White"
+                                     CaretBrush="White"
+                                     BorderBrush="#24FFFFFF"
+                                     BorderThickness="1"
+                                     FontSize="13"
+                                     FontWeight="SemiBold"
+                                     HorizontalContentAlignment="Center"
+                                     VerticalContentAlignment="Center"
+                                     TextChanged="OnCustomValueTextChanged" />
+                            <Border Width="24" Height="26" CornerRadius="6" Background="#14FFFFFF" Cursor="Hand" MouseLeftButtonUp="OnStepPlusClick">
+                                <TextBlock Text="+" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+
+                        <Border Grid.Column="2"
+                                CornerRadius="13"
+                                Background="#10FFFFFF"
+                                BorderBrush="#14FFFFFF"
+                                BorderThickness="1"
+                                Padding="2">
+                            <StackPanel Orientation="Horizontal">
+                                <Border x:Name="UnitSecBorder" CornerRadius="11" Padding="10,3" Cursor="Hand" MouseLeftButtonUp="OnUnitSecClick">
+                                    <TextBlock x:Name="UnitSecText" Text="sec" FontSize="11.5" />
+                                </Border>
+                                <Border x:Name="UnitMinBorder" CornerRadius="11" Padding="10,3" Cursor="Hand" MouseLeftButtonUp="OnUnitMinClick">
+                                    <TextBlock x:Name="UnitMinText" Text="min" FontSize="11.5" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Dim Screen Toggle -->
+                <Grid Margin="0,14,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Dim Screen for Cleaning"
+                               Foreground="White"
+                               FontSize="13"
+                               FontWeight="Medium"
+                               VerticalAlignment="Center" />
+                    <Border x:Name="DimToggleTrack"
+                            Grid.Column="1"
+                            Width="40"
+                            Height="23"
+                            CornerRadius="11.5"
+                            Padding="2"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnDimToggleClick">
+                        <Ellipse x:Name="DimToggleThumb"
+                                 Width="19"
+                                 Height="19"
+                                 Fill="White"
+                                 HorizontalAlignment="Right" />
+                    </Border>
+                </Grid>
+
+                <TextBlock x:Name="ErrorMessageText"
+                           Foreground="#FBBF24"
+                           FontSize="11.5"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,10"
+                           Visibility="Collapsed" />
+
+                <!-- Primary Start Cleaning CTA -->
+                <Button x:Name="StartCleaningButton"
+                        Click="OnStartCleaningClick"
+                        Cursor="Hand"
+                        Height="40">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="CtaBorder"
+                                    CornerRadius="11"
+                                    Background="#A5D8FF">
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center">
+                                    <TextBlock Text="🔒"
+                                               FontSize="12"
+                                               Margin="0,0,6,0"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Text="Start Cleaning"
+                                               Foreground="#0F2135"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="CtaBorder" Property="Opacity" Value="0.38" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+
+            <!-- State B: Active Cleaning -->
+            <StackPanel x:Name="ActiveCleaningPanel" Visibility="Collapsed">
+                <Grid Width="112" Height="112" HorizontalAlignment="Center" Margin="0,4,0,14">
+                    <Ellipse Width="112" Height="112" Stroke="#18FFFFFF" StrokeThickness="7" />
+                    <Path x:Name="PopoverCountdownArc"
+                          Stroke="#A5D8FF"
+                          StrokeThickness="7"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round" />
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock x:Name="PopoverCountdownText"
+                                   Text="1:00"
+                                   Foreground="White"
+                                   FontSize="25"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="Remaining"
+                                   Foreground="#80FFFFFF"
+                                   FontSize="10.5"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,14">
+                    <Border CornerRadius="10" Background="#243D89D1" BorderBrush="#5584CAFA" BorderThickness="1" Padding="9,4" Margin="0,0,6,0">
+                        <TextBlock x:Name="ActiveKeyboardStatusText" Text="Keyboard Locked" Foreground="#A5D8FF" FontSize="10.5" FontWeight="SemiBold" />
+                    </Border>
+                    <Border CornerRadius="10" Background="#243D89D1" BorderBrush="#5584CAFA" BorderThickness="1" Padding="9,4">
+                        <TextBlock x:Name="ActiveTrackpadStatusText" Text="Trackpad Locked" Foreground="#A5D8FF" FontSize="10.5" FontWeight="SemiBold" />
+                    </Border>
+                </StackPanel>
+
+                <Button Click="OnStopCleaningClick"
+                        Cursor="Hand"
+                        Height="40">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border CornerRadius="11" Background="#A5D8FF">
+                                <TextBlock Text="🔓  Stop Cleaning"
+                                           Foreground="#0F2135"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+
+            <!-- State C: Inline Info -->
+            <StackPanel x:Name="InlineInfoPanel" Visibility="Collapsed">
+                <TextBlock Text="‹ Back"
+                           Foreground="#A5D8FF"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Cursor="Hand"
+                           Margin="0,0,0,10"
+                           MouseLeftButtonUp="OnBackFromInfoClick" />
+
+                <Border CornerRadius="10" Background="#0DFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" Padding="10" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="Safe Cleaning Tips" Foreground="White" FontSize="12.5" FontWeight="SemiBold" />
+                        <TextBlock Text="Use a dry or lightly dampened microfiber cloth. Power down completely before doing any deep wet cleaning."
+                                   Foreground="#A3FFFFFF" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border CornerRadius="10" Background="#0DFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" Padding="10" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="Emergency Failsafes" Foreground="White" FontSize="12.5" FontWeight="SemiBold" />
+                        <TextBlock Text="Hold Esc continuously for 3 seconds to unlock in any mode (including Trackpad-Only). Ctrl+Alt+Del also remains active."
+                                   Foreground="#A3FFFFFF" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border CornerRadius="10" Background="#0DFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" Padding="10">
+                    <StackPanel>
+                        <TextBlock Text="Windows Hardware &amp; Security Note" Foreground="White" FontSize="12.5" FontWeight="SemiBold" />
+                        <TextBlock Text="Windows UIPI prevents non-elevated hooks from blocking Administrator windows (like UAC or Task Manager), and some 3-/4-finger Precision Touchpad shell gestures are handled by Windows directly."
+                                   Foreground="#A3FFFFFF" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Still v1.0.0 (Windows)"
+                           Foreground="#61FFFFFF"
+                           FontSize="10.5"
+                           HorizontalAlignment="Center"
+                           Margin="0,10,0,0" />
+            </StackPanel>
+
+            <Border Height="1" Background="#15FFFFFF" Margin="0,14,0,11" />
+
+            <!-- Footer -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="⚙ Settings..."
+                           Foreground="#ADFFFFFF"
+                           FontSize="12.5"
+                           Cursor="Hand"
+                           MouseLeftButtonUp="OnOpenSettingsClick" />
+
+                <TextBlock Grid.Column="2"
+                           Text="⏻ Quit Still"
+                           Foreground="#ADFFFFFF"
+                           FontSize="12.5"
+                           Cursor="Hand"
+                           MouseLeftButtonUp="OnQuitClick" />
+            </Grid>
+
+            <TextBlock Text="Hold Esc for 3 seconds to emergency unlock"
+                       Foreground="#6BFFFFFF"
+                       FontSize="11"
+                       HorizontalAlignment="Center"
+                       Margin="0,10,0,0" />
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,103 @@
+using System;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Media;
+using Still.Windows.State;
+
+namespace Still.Windows.Views;
+
+public partial class OverlayWindow : Window
+{
+    private readonly StillController _controller;
+    private readonly bool _isPrimaryDisplay;
+
+    public OverlayWindow(StillController controller, bool isPrimaryDisplay)
+    {
+        InitializeComponent();
+        _controller = controller;
+        _isPrimaryDisplay = isPrimaryDisplay;
+
+        PrimaryControlsPanel.Visibility = isPrimaryDisplay ? Visibility.Visible : Visibility.Collapsed;
+        SecondaryCaption.Visibility = isPrimaryDisplay ? Visibility.Collapsed : Visibility.Visible;
+
+        _controller.PropertyChanged += OnControllerPropertyChanged;
+        Closed += (_, _) => _controller.PropertyChanged -= OnControllerPropertyChanged;
+
+        RefreshOverlayState();
+    }
+
+    private void OnControllerPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
+        RefreshOverlayState();
+
+    private void RefreshOverlayState()
+    {
+        if (!_isPrimaryDisplay)
+        {
+            return;
+        }
+
+        CountdownText.Text = _controller.RingCountdownLabel;
+        CountdownArcPath.Data = ArcGeometryHelper.CreateRingArc(78, 78, 75.5, _controller.CountdownFractionRemaining);
+
+        StopCleaningButton.Visibility = _controller.Config.LockTrackpad
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+
+        if (_controller.IsHoldingEsc)
+        {
+            EscPromptText.Text = "Keep holding Esc to unlock…";
+            EscPromptText.Foreground = new SolidColorBrush(Color.FromRgb(0xA5, 0xD8, 0xFF));
+            EscProgressFill.Width = Math.Max(8.0, 168.0 * _controller.EscHoldProgress);
+        }
+        else
+        {
+            EscPromptText.Text = "Hold Esc for 3s to unlock";
+            EscPromptText.Foreground = new SolidColorBrush(Color.FromArgb(0x6B, 0xFF, 0xFF, 0xFF));
+            EscProgressFill.Width = 0.0;
+        }
+    }
+
+    private void OnStopCleaningClick(object sender, RoutedEventArgs e) =>
+        _controller.StopCleaning();
+}
+
+internal static class ArcGeometryHelper
+{
+    public static Geometry CreateRingArc(double cx, double cy, double radius, double fraction)
+    {
+        double clamped = Math.Clamp(fraction, 0.0, 0.9999);
+        if (clamped <= 0.001)
+        {
+            return Geometry.Empty;
+        }
+
+        double startAngleRad = -Math.PI / 2.0;
+        double endAngleRad = startAngleRad + (clamped * 2.0 * Math.PI);
+
+        Point start = new(
+            cx + radius * Math.Cos(startAngleRad),
+            cy + radius * Math.Sin(startAngleRad));
+        Point end = new(
+            cx + radius * Math.Cos(endAngleRad),
+            cy + radius * Math.Sin(endAngleRad));
+
+        bool isLargeArc = clamped > 0.5;
+
+        StreamGeometry geom = new();
+        using (StreamGeometryContext ctx = geom.Open())
+        {
+            ctx.BeginFigure(start, isFilled: false, isClosed: false);
+            ctx.ArcTo(
+                end,
+                new Size(radius, radius),
+                rotationAngle: 0,
+                isLargeArc: isLargeArc,
+                sweepDirection: SweepDirection.Clockwise,
+                isStroked: true,
+                isSmoothJoin: false);
+        }
+
+        geom.Freeze();
+        return geom;
+    }
+}
