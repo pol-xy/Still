@@ -43,24 +43,38 @@ fi
 
 rm -f "$DMG_PATH"
 
+mkdir -p "$STAGE_DIR"
+cp -R "$APP_PATH" "$STAGE_DIR/Still.app"
+
+cat > "$STAGE_DIR/Read Me First.txt" <<'EOF'
+Still — First-Run Setup (Unsigned Open-Source Build)
+====================================================
+
+1. Drag Still.app into your Applications folder.
+2. Double-click Still in Applications.
+   If macOS says: "Still Not Opened — Apple could not verify Still..."
+   -> Click "Done" (do NOT click "Move to Trash").
+   -> Open System Settings -> Privacy & Security.
+   -> Scroll down and click "Open Anyway", then confirm "Open".
+3. Click the Still icon in your top-right menu bar, click "Grant Access...",
+   and toggle Still ON under Privacy & Security -> Accessibility.
+EOF
+
 if command -v create-dmg >/dev/null 2>&1; then
   echo "==> Packaging styled Still-macOS.dmg with create-dmg..."
-  mkdir -p "$STAGE_DIR"
-  cp -R "$APP_PATH" "$STAGE_DIR/Still.app"
   create-dmg \
     --volname "Still" \
     --window-pos 200 120 \
-    --window-size 600 400 \
+    --window-size 600 420 \
     --icon-size 100 \
-    --icon "Still.app" 175 190 \
+    --icon "Still.app" 175 180 \
     --hide-extension "Still.app" \
-    --app-drop-link 425 190 \
+    --app-drop-link 425 180 \
+    --icon "Read Me First.txt" 300 325 \
     "$DMG_PATH" \
     "$STAGE_DIR"
 else
   echo "==> Packaging Still-macOS.dmg with built-in macOS hdiutil..."
-  mkdir -p "$STAGE_DIR"
-  cp -R "$APP_PATH" "$STAGE_DIR/Still.app"
   ln -s /Applications "$STAGE_DIR/Applications"
   hdiutil create \
     -volname "Still" \
