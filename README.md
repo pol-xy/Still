@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://still-pol-xy.vercel.app"><strong>🌐 Live Website &amp; Interactive Demo</strong></a>
+  <a href="https://still-clean.vercel.app"><strong>🌐 Live Website &amp; Interactive Demo</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/pol-xy/Still/releases/latest"><strong>⬇️ Download Latest Release</strong></a>
   &nbsp;·&nbsp;
@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="https://still-pol-xy.vercel.app">
-    <img src="https://img.shields.io/badge/Website-still--pol--xy.vercel.app-0A0F16?style=flat-square&logo=vercel&logoColor=A5D8FF" alt="Live Website" />
+  <a href="https://still-clean.vercel.app">
+    <img src="https://img.shields.io/badge/Website-still--clean.vercel.app-0A0F16?style=flat-square&logo=vercel&logoColor=A5D8FF" alt="Live Website" />
   </a>
   <a href="https://github.com/pol-xy/Still/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/pol-xy/Still/ci.yml?branch=main&style=flat-square&label=CI" alt="CI Status" />
@@ -39,12 +39,12 @@
 ## Preview
 
 <p align="center">
-  <a href="https://still-pol-xy.vercel.app">
+  <a href="https://still-clean.vercel.app">
     <img src="assets/design/Still%20Menu%20Bar%20Popover%20UI.jpeg" width="320" alt="Still Menu Bar Popover UI" />
   </a>
 </p>
 
-> Try the live interactive popover, countdown timer, and 3-second `Esc` failsafe right in your browser at **[still-pol-xy.vercel.app](https://still-pol-xy.vercel.app)**.
+> Try the live interactive popover, countdown timer, and 3-second `Esc` failsafe right in your browser at **[still-clean.vercel.app](https://still-clean.vercel.app)**.
 
 ---
 
