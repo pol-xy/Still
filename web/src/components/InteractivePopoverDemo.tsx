@@ -2,49 +2,40 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   HandTap,
-  Info,
   X,
   LockSimple,
-  LockSimpleOpen,
   GearSix,
   Power,
-  Minus,
-  Plus,
   CaretLeft,
   Sparkle,
   KeyReturn,
   FingerprintSimple,
 } from '@phosphor-icons/react';
 
-type Preset = '30s' | '1m' | '2m' | '3m' | 'Custom';
-type Unit = 'sec' | 'min';
-
-const PRESET_SECONDS: Record<Exclude<Preset, 'Custom'>, number> = {
-  '30s': 30,
-  '1m': 60,
-  '2m': 120,
-  '3m': 180,
-};
+type Preset = 30 | 60 | 120 | 180 | 'custom';
 
 function formatClock(totalSeconds: number): string {
   const s = Math.max(0, totalSeconds);
   const mins = Math.floor(s / 60);
   const secs = s % 60;
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-export function InteractivePopoverDemo() {
+interface InteractivePopoverDemoProps {
+  onCleaningChange?: (active: boolean) => void;
+}
+
+export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverDemoProps) {
   const [lockKeyboard, setLockKeyboard] = useState(true);
   const [lockTrackpad, setLockTrackpad] = useState(true);
-  const [preset, setPreset] = useState<Preset>('30s');
-  const [customValue, setCustomValue] = useState(15);
-  const [customUnit, setCustomUnit] = useState<Unit>('sec');
+  const [preset, setPreset] = useState<Preset>(60);
+  const [customSeconds, setCustomSeconds] = useState(45);
   const [dimScreen, setDimScreen] = useState(true);
 
   const [showingInfo, setShowingInfo] = useState(false);
   const [isCleaning, setIsCleaning] = useState(false);
-  const [totalSeconds, setTotalSeconds] = useState(30);
-  const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [totalSeconds, setTotalSeconds] = useState(60);
+  const [remainingSeconds, setRemainingSeconds] = useState(60);
 
   const [isHoldingEsc, setIsHoldingEsc] = useState(false);
   const [escProgress, setEscProgress] = useState(0);
@@ -52,16 +43,11 @@ export function InteractivePopoverDemo() {
   const escStartRef = useRef<number | null>(null);
   const escIntervalRef = useRef<number | null>(null);
 
-  const rawCustomSeconds =
-    customValue > 0 ? customValue * (customUnit === 'min' ? 60 : 1) : 0;
-  const isCustomValid = rawCustomSeconds >= 5 && rawCustomSeconds <= 900;
-  const hasDevice = lockKeyboard || lockTrackpad;
-  const canStart = hasDevice && (preset !== 'Custom' || isCustomValid) && !isCleaning;
+  const canStart = (lockKeyboard || lockTrackpad) && !isCleaning;
 
-  const effectiveSeconds =
-    preset === 'Custom'
-      ? Math.min(900, Math.max(5, rawCustomSeconds))
-      : PRESET_SECONDS[preset];
+  useEffect(() => {
+    onCleaningChange?.(isCleaning);
+  }, [isCleaning, onCleaningChange]);
 
   const stopEscHold = () => {
     if (escIntervalRef.current !== null) {
@@ -99,9 +85,13 @@ export function InteractivePopoverDemo() {
 
   const startCleaning = () => {
     if (!canStart) return;
+    const clampedCustom = Math.min(900, Math.max(5, Number.isFinite(customSeconds) ? customSeconds : 45));
+    setCustomSeconds(clampedCustom);
+    const chosen = preset === 'custom' ? clampedCustom : preset;
+
     setShowingInfo(false);
-    setTotalSeconds(effectiveSeconds);
-    setRemainingSeconds(effectiveSeconds);
+    setTotalSeconds(chosen);
+    setRemainingSeconds(chosen);
     setIsCleaning(true);
   };
 
@@ -155,47 +145,33 @@ export function InteractivePopoverDemo() {
     };
   }, []);
 
-  const stepCustom = (delta: number) => {
-    if (customUnit === 'sec') {
-      setCustomValue((v) => Math.min(900, Math.max(5, v + delta * 5)));
-    } else {
-      setCustomValue((v) => Math.min(15, Math.max(1, v + delta)));
-    }
-  };
-
-  const switchUnit = (nextUnit: Unit) => {
-    if (nextUnit === customUnit) return;
-    const clampedTotal = Math.min(900, Math.max(5, rawCustomSeconds || 30));
-    setCustomUnit(nextUnit);
-    if (nextUnit === 'sec') {
-      setCustomValue(clampedTotal);
-    } else {
-      setCustomValue(Math.min(15, Math.max(1, Math.round(clampedTotal / 60))));
-    }
-  };
-
   const fractionRemaining =
     totalSeconds > 0 ? Math.max(0, Math.min(1, remainingSeconds / totalSeconds)) : 0;
-  const ringCircumference = 2 * Math.PI * 48;
-  const overlayCircumference = 2 * Math.PI * 70;
+  const ringCircumference = 326.72;
+
+  const lockedList: string[] = [];
+  if (lockKeyboard) lockedList.push('Keyboard');
+  if (lockTrackpad) lockedList.push('Trackpad');
 
   return (
     <>
-      <div className="frosted-popover w-[316px] max-w-full rounded-2xl p-4.5 text-slate-100 select-none">
+      <div className="still-popover relative w-full max-w-[360px] rounded-[26px] p-5 text-left select-none">
         {/* Popover Header */}
-        <div className="flex items-center justify-between">
+        <div className="mb-4 flex items-start justify-between">
           <div>
-            <div className="text-xl font-bold tracking-tight text-white">Still</div>
+            <h3 className="text-xl leading-none font-bold tracking-tight text-white">
+              Still
+            </h3>
             <div
-              className={`mt-1.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold ${
+              className={`mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                 isCleaning
-                  ? 'border-[#A5D8FF]/45 bg-[#3D8AD1]/25 text-[#A5D8FF]'
-                  : 'border-[#34D399]/38 bg-[#125C36]/35 text-[#34D399]'
+                  ? 'border-[#A5D8FF]/35 bg-[#A5D8FF]/15 text-[#A5D8FF]'
+                  : 'border-emerald-400/30 bg-emerald-500/15 text-emerald-400'
               }`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  isCleaning ? 'bg-[#A5D8FF]' : 'bg-[#34D399]'
+                  isCleaning ? 'bg-[#A5D8FF]' : 'bg-emerald-400'
                 }`}
               />
               <span>{isCleaning ? 'Cleaning' : 'Ready'}</span>
@@ -205,18 +181,18 @@ export function InteractivePopoverDemo() {
           <button
             type="button"
             onClick={() => setShowingInfo((v) => !v)}
-            aria-label={showingInfo ? 'Close info' : 'Open cleaning tips'}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+            title="About Still"
+            aria-label={showingInfo ? 'Close info' : 'About Still'}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 text-xs font-semibold text-slate-300 transition-colors hover:border-white/40 hover:text-white"
           >
-            {showingInfo ? <X size={16} weight="bold" /> : <Info size={18} />}
+            {showingInfo ? <X size={13} weight="bold" /> : 'i'}
           </button>
         </div>
 
-        <div className="my-3.5 h-px bg-white/8" />
+        <div className="mb-4 h-px bg-white/[0.08]" />
 
-        {/* Body switcher */}
         {showingInfo ? (
-          <div className="space-y-2.5 text-left">
+          <div className="space-y-2.5">
             <button
               type="button"
               onClick={() => setShowingInfo(false)}
@@ -226,7 +202,7 @@ export function InteractivePopoverDemo() {
               <span>Back</span>
             </button>
 
-            <div className="rounded-xl border border-white/8 bg-white/[0.04] p-2.5">
+            <div className="rounded-2xl border border-white/8 bg-white/[0.04] p-3">
               <div className="flex items-start gap-2.5">
                 <Sparkle size={15} weight="fill" className="mt-0.5 shrink-0 text-[#A5D8FF]" />
                 <div>
@@ -238,7 +214,7 @@ export function InteractivePopoverDemo() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/8 bg-white/[0.04] p-2.5">
+            <div className="rounded-2xl border border-white/8 bg-white/[0.04] p-3">
               <div className="flex items-start gap-2.5">
                 <KeyReturn size={15} weight="bold" className="mt-0.5 shrink-0 text-[#A5D8FF]" />
                 <div>
@@ -250,7 +226,7 @@ export function InteractivePopoverDemo() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/8 bg-white/[0.04] p-2.5">
+            <div className="rounded-2xl border border-white/8 bg-white/[0.04] p-3">
               <div className="flex items-start gap-2.5">
                 <FingerprintSimple size={15} weight="bold" className="mt-0.5 shrink-0 text-[#A5D8FF]" />
                 <div>
@@ -262,265 +238,122 @@ export function InteractivePopoverDemo() {
               </div>
             </div>
           </div>
-        ) : isCleaning ? (
-          <div className="flex flex-col items-center space-y-4 py-1">
-            <div className="relative flex h-28 w-28 items-center justify-center">
-              <svg className="h-28 w-28 -rotate-90" viewBox="0 0 112 112">
-                <circle
-                  cx="56"
-                  cy="56"
-                  r="48"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.09)"
-                  strokeWidth="7"
-                />
-                <circle
-                  cx="56"
-                  cy="56"
-                  r="48"
-                  fill="none"
-                  stroke="#A5D8FF"
-                  strokeWidth="7"
-                  strokeLinecap="round"
-                  strokeDasharray={ringCircumference}
-                  strokeDashoffset={ringCircumference * (1 - fractionRemaining)}
-                />
-              </svg>
-              <div className="absolute flex flex-col items-center">
-                <span className="font-mono text-2xl font-bold text-white">
-                  {formatClock(remainingSeconds)}
-                </span>
-                <span className="text-[10.5px] text-slate-400">Remaining</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap justify-center gap-1.5">
-              <span className="rounded-full border border-[#A5D8FF]/35 bg-[#3D8AD1]/20 px-2.5 py-1 text-[10.5px] font-semibold text-[#A5D8FF]">
-                {lockKeyboard ? 'Keyboard Locked' : 'Keyboard Active'}
-              </span>
-              <span className="rounded-full border border-[#A5D8FF]/35 bg-[#3D8AD1]/20 px-2.5 py-1 text-[10.5px] font-semibold text-[#A5D8FF]">
-                {lockTrackpad ? 'Trackpad Locked' : 'Trackpad Active'}
-              </span>
-            </div>
-
-            <div className="w-full space-y-1.5">
-              <button
-                type="button"
-                onPointerDown={beginEscHold}
-                onPointerUp={stopEscHold}
-                onPointerLeave={stopEscHold}
-                className="w-full rounded-lg border border-white/10 bg-white/[0.04] py-1.5 text-[11px] font-medium text-slate-300 transition-colors hover:bg-white/[0.08]"
-              >
-                {isHoldingEsc
-                  ? `Keep holding Esc... ${Math.round(escProgress * 100)}%`
-                  : 'Press & hold physical Esc (or hold here) for 3s'}
-              </button>
-              {isHoldingEsc && (
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-[#A5D8FF]"
-                    style={{ width: `${Math.max(5, escProgress * 100)}%` }}
-                  />
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={stopCleaning}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#A5D8FF] text-sm font-semibold text-[#0A1626] transition-transform hover:bg-[#BAE1FF] active:scale-[0.98]"
-            >
-              <LockSimpleOpen size={15} weight="bold" />
-              <span>Stop Cleaning</span>
-            </button>
-          </div>
         ) : (
-          <div className="space-y-3.5">
-            {/* 2-Column Bento Cards */}
-            <div className="grid grid-cols-2 gap-2.5">
+          <>
+            {/* 2-Column Bento Toggle Cards */}
+            <div className="mb-5 grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setLockKeyboard((v) => !v)}
                 aria-pressed={lockKeyboard}
-                className={`flex flex-col items-start rounded-[13px] border p-3 text-left transition-all active:scale-[0.98] ${
-                  lockKeyboard
-                    ? 'border-[#8FC7F5]/40 bg-[#3D4F63]/50'
-                    : 'border-white/8 bg-white/[0.04] hover:bg-white/[0.06]'
+                className={`bento-tile flex min-h-[132px] flex-col justify-between rounded-2xl p-3.5 text-left ${
+                  lockKeyboard ? 'active' : ''
                 }`}
               >
-                <Keyboard
-                  size={22}
-                  weight="regular"
-                  className={lockKeyboard ? 'text-white' : 'text-slate-400'}
-                />
-                <span
-                  className={`mt-2.5 text-sm font-bold ${
-                    lockKeyboard ? 'text-white' : 'text-slate-300'
-                  }`}
-                >
-                  Keyboard
-                </span>
-                <span className="text-[11.5px] text-slate-400">Keys &amp; shortcuts</span>
-                <span
-                  className={`mt-2.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold ${
-                    lockKeyboard
-                      ? 'border-[#8FC7F5]/42 bg-[#5694CC]/32 text-[#B8E1FF]'
-                      : 'border-white/8 bg-white/[0.06] text-slate-400'
-                  }`}
-                >
-                  {lockKeyboard ? 'Selected' : 'Off'}
-                </span>
+                <Keyboard size={26} weight="regular" className="mb-2 text-white" />
+                <div>
+                  <div className="text-[15px] font-semibold text-white">Keyboard</div>
+                  <div className="mt-0.5 text-[11px] text-slate-400">Keys &amp; shortcuts</div>
+                  <div
+                    className={`mt-2.5 inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                      lockKeyboard
+                        ? 'border-[#A5D8FF]/30 bg-[#A5D8FF]/15 text-[#A5D8FF]'
+                        : 'border-white/10 bg-white/5 text-slate-400'
+                    }`}
+                  >
+                    {lockKeyboard ? 'Selected' : 'Active'}
+                  </div>
+                </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => setLockTrackpad((v) => !v)}
                 aria-pressed={lockTrackpad}
-                className={`flex flex-col items-start rounded-[13px] border p-3 text-left transition-all active:scale-[0.98] ${
-                  lockTrackpad
-                    ? 'border-[#8FC7F5]/40 bg-[#3D4F63]/50'
-                    : 'border-white/8 bg-white/[0.04] hover:bg-white/[0.06]'
+                className={`bento-tile flex min-h-[132px] flex-col justify-between rounded-2xl p-3.5 text-left ${
+                  lockTrackpad ? 'active' : ''
                 }`}
               >
-                <HandTap
-                  size={22}
-                  weight="regular"
-                  className={lockTrackpad ? 'text-white' : 'text-slate-400'}
-                />
-                <span
-                  className={`mt-2.5 text-sm font-bold ${
-                    lockTrackpad ? 'text-white' : 'text-slate-300'
-                  }`}
-                >
-                  Trackpad
-                </span>
-                <span className="text-[11.5px] text-slate-400">Gestures &amp; clicks</span>
-                <span
-                  className={`mt-2.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold ${
-                    lockTrackpad
-                      ? 'border-[#8FC7F5]/42 bg-[#5694CC]/32 text-[#B8E1FF]'
-                      : 'border-white/8 bg-white/[0.06] text-slate-400'
-                  }`}
-                >
-                  {lockTrackpad ? 'Selected' : 'Off'}
-                </span>
+                <HandTap size={26} weight="regular" className="mb-2 text-white" />
+                <div>
+                  <div className="text-[15px] font-semibold text-white">Trackpad</div>
+                  <div className="mt-0.5 text-[11px] text-slate-400">Gestures &amp; clicks</div>
+                  <div
+                    className={`mt-2.5 inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                      lockTrackpad
+                        ? 'border-[#A5D8FF]/30 bg-[#A5D8FF]/15 text-[#A5D8FF]'
+                        : 'border-white/10 bg-white/5 text-slate-400'
+                    }`}
+                  >
+                    {lockTrackpad ? 'Selected' : 'Active'}
+                  </div>
+                </div>
               </button>
             </div>
 
-            {/* Lock Duration */}
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-[10.5px] font-semibold text-slate-400">
-                  Lock duration
-                </span>
-                {preset === 'Custom' && (
-                  <span
-                    className={`font-mono text-[10.5px] ${
-                      isCustomValid ? 'text-slate-400' : 'text-amber-400'
-                    }`}
-                  >
-                    {isCustomValid ? '5s - 15m' : 'Enter 5s - 15m'}
-                  </span>
-                )}
+            {/* Lock Duration Selector */}
+            <div className="mb-4">
+              <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                Lock Duration
               </div>
-
-              <div className="grid grid-cols-5 gap-0.5 rounded-full border border-white/8 bg-white/[0.06] p-[3px]">
-                {(['30s', '1m', '2m', '3m', 'Custom'] as Preset[]).map((item) => {
-                  const active = preset === item;
+              <div className="grid grid-cols-5 gap-1 rounded-full border border-white/[0.08] bg-white/[0.04] p-1">
+                {(
+                  [
+                    { label: '30s', val: 30 },
+                    { label: '1m', val: 60 },
+                    { label: '2m', val: 120 },
+                    { label: '3m', val: 180 },
+                    { label: 'Custom', val: 'custom' },
+                  ] as { label: string; val: Preset }[]
+                ).map((item) => {
+                  const active = preset === item.val;
                   return (
                     <button
-                      key={item}
+                      key={item.label}
                       type="button"
-                      onClick={() => setPreset(item)}
-                      className={`h-7 rounded-full text-[11.5px] transition-colors ${
-                        active
-                          ? 'bg-[#75ABDB] font-semibold text-white'
-                          : 'font-medium text-slate-300 hover:text-white'
+                      onClick={() => setPreset(item.val)}
+                      className={`duration-btn rounded-full py-1.5 text-xs font-medium transition-all ${
+                        active ? 'active' : 'text-slate-300 hover:text-white'
                       }`}
                     >
-                      {item}
+                      {item.label}
                     </button>
                   );
                 })}
               </div>
 
-              {preset === 'Custom' && (
-                <div className="mt-2 flex items-center justify-between rounded-xl border border-white/8 bg-white/[0.04] px-2.5 py-2">
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => stepCustom(-1)}
-                      aria-label="Decrease duration"
-                      className="flex h-6.5 w-6 items-center justify-center rounded-md bg-white/8 text-slate-200 hover:bg-white/14"
-                    >
-                      <Minus size={11} weight="bold" />
-                    </button>
-                    <label htmlFor="demo-custom-duration" className="sr-only">
-                      Custom duration value
-                    </label>
+              {preset === 'custom' && (
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2">
+                  <label htmlFor="demo-custom-seconds" className="text-xs text-slate-300">
+                    Custom (5–900s):
+                  </label>
+                  <div className="flex items-center gap-1.5">
                     <input
-                      id="demo-custom-duration"
+                      id="demo-custom-seconds"
                       type="number"
-                      min={1}
+                      min={5}
                       max={900}
-                      value={customValue}
-                      onChange={(e) => setCustomValue(Number(e.target.value) || 0)}
-                      className="h-6.5 w-13 rounded-md border border-white/14 bg-white/8 text-center font-mono text-xs font-semibold text-white focus:border-[#A5D8FF] focus:outline-none"
+                      value={customSeconds}
+                      onChange={(e) => setCustomSeconds(Number(e.target.value) || 0)}
+                      className="tabular-nums w-16 rounded-lg border border-white/15 bg-slate-900/80 px-2 py-1 text-right text-xs text-white focus:border-[#A5D8FF] focus:outline-none"
                     />
-                    <button
-                      type="button"
-                      onClick={() => stepCustom(1)}
-                      aria-label="Increase duration"
-                      className="flex h-6.5 w-6 items-center justify-center rounded-md bg-white/8 text-slate-200 hover:bg-white/14"
-                    >
-                      <Plus size={11} weight="bold" />
-                    </button>
-                  </div>
-
-                  <div className="flex rounded-full border border-white/8 bg-white/[0.06] p-0.5">
-                    {(['sec', 'min'] as Unit[]).map((u) => {
-                      const active = customUnit === u;
-                      return (
-                        <button
-                          key={u}
-                          type="button"
-                          onClick={() => switchUnit(u)}
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] ${
-                            active
-                              ? 'bg-[#75ABDB] font-semibold text-white'
-                              : 'text-slate-400 hover:text-slate-200'
-                          }`}
-                        >
-                          {u}
-                        </button>
-                      );
-                    })}
+                    <span className="text-xs text-slate-400">sec</span>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Dim Screen Switch */}
-            <div className="flex items-center justify-between py-0.5">
-              <span className="text-[13px] font-medium text-white">
-                Dim Screen for Cleaning
-              </span>
+            {/* Dim Screen Toggle */}
+            <div className="mb-4 flex items-center justify-between py-2.5">
+              <span className="text-sm font-medium text-white">Dim Screen for Cleaning</span>
               <button
                 type="button"
                 role="switch"
                 aria-checked={dimScreen}
                 aria-label="Dim Screen for Cleaning"
                 onClick={() => setDimScreen((v) => !v)}
-                className={`relative h-[23px] w-[40px] rounded-full p-0.5 transition-colors ${
-                  dimScreen ? 'bg-[#59ABED]' : 'bg-white/16'
-                }`}
-              >
-                <span
-                  className={`block h-[19px] w-[19px] rounded-full bg-white transition-transform ${
-                    dimScreen ? 'translate-x-[17px]' : 'translate-x-0'
-                  }`}
-                />
-              </button>
+                className={`mac-switch ${dimScreen ? 'on' : ''}`}
+              />
             </div>
 
             {/* Primary CTA */}
@@ -528,131 +361,132 @@ export function InteractivePopoverDemo() {
               type="button"
               disabled={!canStart}
               onClick={startCleaning}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#A5D8FF] text-sm font-semibold text-[#0A1626] transition-all hover:bg-[#BAE1FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-38"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#A5D8FF] py-3.5 text-sm font-semibold text-slate-950 shadow-[0_8px_24px_rgba(165,216,255,0.25)] transition-all hover:bg-[#8CC8FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <LockSimple size={15} weight="fill" />
+              <LockSimple size={16} weight="fill" />
               <span>Start Cleaning</span>
             </button>
-          </div>
+          </>
         )}
 
-        <div className="my-3.5 h-px bg-white/8" />
-
-        {/* Popover Footer */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <GearSix size={13} />
-              <span>Settings...</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Power size={13} />
-              <span>Quit Still</span>
-            </span>
-          </div>
-          <p className="text-center text-[11px] text-slate-500">
-            Hold Esc for 3 seconds to emergency unlock
-          </p>
+        {/* Footer */}
+        <div className="my-4 h-px bg-white/[0.08]" />
+        <div className="mb-3 flex items-center justify-between text-xs text-slate-400">
+          <span className="flex items-center gap-1.5">
+            <GearSix size={14} />
+            <span>Settings...</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Power size={14} />
+            <span>Quit Still</span>
+          </span>
         </div>
+        <p className="text-center text-[11px] text-slate-500">
+          Hold Esc for 3 seconds to emergency unlock
+        </p>
       </div>
 
-      {/* Simulated 93% Deep Dark Dim Screen Overlay */}
-      {isCleaning && dimScreen && (
+      {/* Simulated Cleaning Mode Overlay */}
+      {isCleaning && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Simulated Dim Screen cleaning overlay"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#020408]/93 px-4 text-center"
+          aria-label="Simulated Cleaning Mode Overlay"
+          className="fixed inset-0 z-50 flex items-center justify-center p-6"
         >
-          <div className="relative flex h-40 w-40 items-center justify-center">
-            <svg className="h-40 w-40 -rotate-90" viewBox="0 0 160 160">
-              <circle
-                cx="80"
-                cy="80"
-                r="70"
-                fill="none"
-                stroke="rgba(255,255,255,0.08)"
-                strokeWidth="5"
-              />
-              <circle
-                cx="80"
-                cy="80"
-                r="70"
-                fill="none"
-                stroke="rgba(165,216,255,0.68)"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeDasharray={overlayCircumference}
-                strokeDashoffset={overlayCircumference * (1 - fractionRemaining)}
-              />
-            </svg>
-            <div className="absolute flex flex-col items-center gap-1">
-              <img
-                src="/still-menubar-icon.svg"
-                alt=""
-                width={18}
-                height={18}
-                className="h-4.5 w-4.5 opacity-55 invert"
-              />
-              <span className="font-mono text-3xl font-semibold text-white/85">
-                {formatClock(remainingSeconds)}
-              </span>
+          <div
+            className="absolute inset-0 backdrop-blur-md transition-colors"
+            style={{
+              backgroundColor: dimScreen
+                ? 'rgba(4, 7, 12, 0.94)'
+                : 'rgba(10, 15, 22, 0.55)',
+            }}
+          />
+
+          <div className="relative z-10 flex max-w-sm flex-col items-center text-center">
+            {/* Circular Countdown Ring */}
+            <div className="relative mb-6 flex h-44 w-44 items-center justify-center">
+              <svg className="h-full w-full -rotate-90" viewBox="0 0 120 120">
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  stroke="rgba(255,255,255,0.08)"
+                  strokeWidth="5"
+                  fill="none"
+                />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  stroke="#A5D8FF"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  fill="none"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringCircumference * (1 - fractionRemaining)}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="tabular-nums text-4xl font-bold tracking-tight text-white">
+                  {formatClock(remainingSeconds)}
+                </span>
+                <span className="mt-1 text-[11px] uppercase tracking-[0.15em] text-[#A5D8FF]">
+                  Cleaning Mode
+                </span>
+              </div>
             </div>
-          </div>
 
-          <p
-            className={`mt-6 text-sm font-medium ${
-              isHoldingEsc ? 'text-[#A5D8FF]' : 'text-slate-400'
-            }`}
-          >
-            {isHoldingEsc
-              ? 'Keep holding Esc to unlock...'
-              : 'Hold your physical Esc key (or hold below) for 3s to unlock'}
-          </p>
+            <p className="mb-6 text-sm text-slate-300">
+              {lockedList.join(' & ')} paused (Interactive Demo)
+            </p>
 
-          <div className="mt-2.5 h-1.5 w-44 overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full rounded-full bg-[#A5D8FF] transition-[width] duration-75"
-              style={{ width: `${isHoldingEsc ? Math.max(6, escProgress * 100) : 0}%` }}
-            />
-          </div>
+            <div className="flex flex-col items-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onPointerDown={beginEscHold}
+                  onPointerUp={stopEscHold}
+                  onPointerLeave={stopEscHold}
+                  className="rounded-full border border-[#A5D8FF]/35 bg-[#A5D8FF]/15 px-5 py-2.5 text-sm font-medium text-[#A5D8FF] transition-all hover:bg-[#A5D8FF]/25"
+                >
+                  Hold Esc (3s)
+                </button>
+                <button
+                  type="button"
+                  onClick={stopCleaning}
+                  className="rounded-full border border-white/15 bg-white/10 px-6 py-2.5 text-sm font-medium text-white transition-all hover:bg-white/20"
+                >
+                  Unlock Now
+                </button>
+              </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onPointerDown={beginEscHold}
-              onPointerUp={stopEscHold}
-              onPointerLeave={stopEscHold}
-              className="rounded-full border border-[#A5D8FF]/35 bg-[#A5D8FF]/14 px-5 py-2 text-xs font-semibold text-[#A5D8FF] transition-colors hover:bg-[#A5D8FF]/22"
-            >
-              Hold Esc (3s)
-            </button>
+              <p
+                className={`text-xs ${
+                  isHoldingEsc ? 'text-[#A5D8FF]' : 'text-slate-500'
+                }`}
+              >
+                {isHoldingEsc ? (
+                  `Holding Esc... ${Math.round(escProgress * 100)}%`
+                ) : (
+                  <>
+                    Or hold{' '}
+                    <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-slate-300">
+                      Esc
+                    </kbd>{' '}
+                    for 3 seconds
+                  </>
+                )}
+              </p>
 
-            <button
-              type="button"
-              onClick={stopCleaning}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/10 px-5 py-2 text-xs font-semibold text-white/90 transition-colors hover:bg-white/16"
-            >
-              <LockSimpleOpen size={14} weight="bold" />
-              <span>Exit Demo Overlay</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Floating Esc HUD when Dim Screen is OFF and user holds Esc */}
-      {isCleaning && !dimScreen && isHoldingEsc && (
-        <div className="frosted-popover fixed bottom-10 left-1/2 z-50 flex w-60 -translate-x-1/2 items-center gap-3 rounded-full px-4 py-2.5">
-          <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-full border border-[#A5D8FF]/45 font-mono text-[10px] font-bold text-white">
-            esc
-          </span>
-          <div className="min-w-0 flex-1 text-left">
-            <div className="text-xs font-semibold text-white">Hold Esc to Unlock...</div>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/12">
-              <div
-                className="h-full rounded-full bg-[#A5D8FF]"
-                style={{ width: `${Math.max(8, escProgress * 100)}%` }}
-              />
+              {isHoldingEsc && (
+                <div className="h-1.5 w-44 overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-[#A5D8FF]"
+                    style={{ width: `${Math.max(6, escProgress * 100)}%` }}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>

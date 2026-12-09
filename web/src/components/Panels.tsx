@@ -1,28 +1,24 @@
 import {
   AppleLogo,
   WindowsLogo,
-  DownloadSimple,
-  Play,
   Keyboard,
-  MoonStars,
-  Timer,
+  Moon,
+  Clock,
   ShieldCheck,
-  WifiSlash,
-  EyeSlash,
-  Code,
   CaretDown,
   ArrowUpRight,
+  Check,
 } from '@phosphor-icons/react';
 import { SITE_LINKS, type VisitorOS } from '../config/site';
 import { TiltLogoCard } from './TiltLogoCard';
 import { InteractivePopoverDemo } from './InteractivePopoverDemo';
 
-interface PanelsProps {
+interface HeroPanelProps {
   visitorOS: VisitorOS;
   onJumpToPanel: (index: number) => void;
 }
 
-export function HeroPanel({ visitorOS, onJumpToPanel }: PanelsProps) {
+export function HeroPanel({ visitorOS, onJumpToPanel }: HeroPanelProps) {
   const isMac = visitorOS === 'macos';
   const primaryUrl = isMac ? SITE_LINKS.macosDmgUrl : SITE_LINKS.windowsExeUrl;
   const primaryLabel = isMac ? 'Download for macOS' : 'Download for Windows';
@@ -30,33 +26,37 @@ export function HeroPanel({ visitorOS, onJumpToPanel }: PanelsProps) {
   return (
     <section
       id="panel-overview"
-      className="panel-scene flex min-h-[100dvh] w-full shrink-0 items-center px-4 pt-20 pb-12 sm:px-6 md:w-screen lg:px-12"
+      className="relative flex min-h-[100dvh] w-full shrink-0 items-center justify-center px-5 pt-24 pb-16 md:h-screen md:w-screen md:px-16 md:pt-22 md:pb-14"
     >
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-7">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#A5D8FF]">
-            Open-source macOS &amp; Windows utility
-          </p>
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left Column: Copy & CTAs */}
+        <div className="space-y-6 lg:col-span-7">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+            <span>macOS 14+ &amp; Windows 10/11 Open Source</span>
+          </div>
 
-          <h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.06]">
-            Pause to clean.
+          <h1 className="text-4xl leading-[1.06] font-bold tracking-[-0.035em] text-white sm:text-5xl lg:text-[64px]">
+            Wipe your laptop
             <br />
-            Zero shutdowns.
+            <span className="bg-gradient-to-r from-white via-[#A5D8FF] to-sky-300 bg-clip-text text-transparent">
+              without shutting down.
+            </span>
           </h1>
 
-          <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-slate-300 sm:text-lg">
-            Freeze your keyboard and trackpad for a set countdown so you can wipe keys and glass without closing your work.
+          <p className="max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
+            <strong className="font-medium text-slate-200">Still</strong> lives quietly in your menu bar and temporarily freezes your keyboard and trackpad—so you can wipe away dust, smudges, and fingerprints without triggering a single keystroke or click.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+          <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <a
               href={primaryUrl}
-              className="inline-flex items-center gap-2 rounded-full bg-[#A5D8FF] px-6 py-3 text-sm font-semibold text-[#0A1626] transition-transform hover:bg-[#BAE1FF] active:scale-[0.98]"
+              className="inline-flex items-center gap-2.5 rounded-2xl bg-[#A5D8FF] px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_12px_35px_rgba(165,216,255,0.28)] transition-all hover:bg-[#8CC8FF] active:scale-[0.98] sm:text-[15px]"
             >
               {isMac ? (
-                <AppleLogo size={18} weight="fill" />
+                <AppleLogo size={17} weight="fill" />
               ) : (
-                <WindowsLogo size={18} weight="fill" />
+                <WindowsLogo size={17} weight="fill" />
               )}
               <span>{primaryLabel}</span>
             </a>
@@ -64,14 +64,23 @@ export function HeroPanel({ visitorOS, onJumpToPanel }: PanelsProps) {
             <button
               type="button"
               onClick={() => onJumpToPanel(1)}
-              className="inline-flex items-center gap-2 rounded-full border border-white/14 bg-white/[0.04] px-5 py-3 text-sm font-medium text-slate-200 transition-colors hover:border-white/24 hover:bg-white/[0.08] active:scale-[0.98]"
+              className="glass-card inline-flex items-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-medium text-slate-300 hover:text-white"
             >
-              <Play size={15} weight="fill" className="text-[#A5D8FF]" />
-              <span>Try interactive demo</span>
+              <span>Interactive Demo</span>
+              <span className="text-[#A5D8FF]">→</span>
             </button>
           </div>
+
+          <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span>Free &amp; lightweight native utility</span>
+            <span>•</span>
+            <span>Apple Silicon, Intel &amp; Win x64</span>
+            <span>•</span>
+            <span>MIT License</span>
+          </p>
         </div>
 
+        {/* Right Column: macOS Menu Bar Strip + 3D Floating App Icon */}
         <div className="lg:col-span-5">
           <TiltLogoCard />
         </div>
@@ -80,35 +89,61 @@ export function HeroPanel({ visitorOS, onJumpToPanel }: PanelsProps) {
   );
 }
 
-export function DemoPanel() {
+interface DemoPanelProps {
+  onCleaningChange: (active: boolean) => void;
+}
+
+export function DemoPanel({ onCleaningChange }: DemoPanelProps) {
   return (
     <section
       id="panel-demo"
-      className="panel-scene flex min-h-[100dvh] w-full shrink-0 items-center px-4 pt-20 pb-12 sm:px-6 md:w-screen lg:px-12"
+      className="relative flex min-h-[100dvh] w-full shrink-0 items-center justify-center px-5 pt-24 pb-16 md:h-screen md:w-screen md:px-16 md:pt-22 md:pb-14"
     >
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Test the real popover right in your browser.
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left Column: Editorial Copy */}
+        <div className="space-y-5 lg:col-span-5">
+          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A5D8FF]">
+            Interactive Demo
+          </span>
+          <h2 className="text-3xl leading-tight font-bold tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
+            Try the real interface right here.
           </h2>
-          <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-slate-300">
-            Toggle Keyboard or Trackpad, choose a preset or custom timer, and launch the simulated 93% dark cleaning screen. Hold your physical Esc key for 3 seconds to trigger the emergency unlock.
+          <p className="text-base leading-relaxed text-slate-400">
+            Built to feel like macOS Control Center. Toggle your keyboard or trackpad independently, pick a preset or custom timer, and hit{' '}
+            <strong className="font-medium text-slate-200">Start Cleaning</strong> to preview the live cleaning overlay.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2 text-xs text-slate-300">
-            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
-              Click cards to toggle inputs
-            </span>
-            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
-              Hold physical Esc for 3s to unlock
-            </span>
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center gap-3 text-sm text-slate-300">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#A5D8FF]/15 text-xs font-bold text-[#A5D8FF]">
+                1
+              </span>
+              <span>
+                Click the <strong>Keyboard</strong> or <strong>Trackpad</strong> Bento cards
+              </span>
+            </div>
+            <div className="flex items-center gap-3 text-sm text-slate-300">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#A5D8FF]/15 text-xs font-bold text-[#A5D8FF]">
+                2
+              </span>
+              <span>
+                Choose a duration or tap <strong>Custom</strong>
+              </span>
+            </div>
+            <div className="flex items-center gap-3 text-sm text-slate-300">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#A5D8FF]/15 text-xs font-bold text-[#A5D8FF]">
+                3
+              </span>
+              <span>
+                Press <strong>Start Cleaning</strong> to test the live countdown
+              </span>
+            </div>
           </div>
         </div>
 
+        {/* Right Column: Faithful Replica of the Real Still Popover */}
         <div className="flex justify-center lg:col-span-7">
-          <div className="relative flex w-full max-w-xl items-center justify-center rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_50%_0%,rgba(165,216,255,0.14),transparent_62%)] px-4 py-8 sm:py-10">
-            <InteractivePopoverDemo />
-          </div>
+          <InteractivePopoverDemo onCleaningChange={onCleaningChange} />
         </div>
       </div>
     </section>
@@ -119,80 +154,87 @@ export function FeaturesPanel() {
   return (
     <section
       id="panel-features"
-      className="panel-scene flex min-h-[100dvh] w-full shrink-0 items-center px-4 pt-20 pb-12 sm:px-6 md:w-screen lg:px-12"
+      className="relative flex min-h-[100dvh] w-full shrink-0 items-center justify-center px-5 pt-24 pb-16 md:h-screen md:w-screen md:px-16 md:pt-22 md:pb-14"
     >
-      <div className="mx-auto w-full max-w-7xl">
-        <div className="max-w-2xl">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Built around hardware edge cases, not wishful thinking.
-          </h2>
+      <div className="relative z-10 mx-auto w-full max-w-6xl">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A5D8FF]">
+              Crafted for Clarity
+            </span>
+            <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
+              Everything you need. Nothing you don’t.
+            </h2>
+          </div>
+          <p className="max-w-xs text-sm text-slate-400">
+            Engineered as a calm, native utility with built-in safeguards at every step.
+          </p>
         </div>
 
-        {/* Asymmetric 4-Cell Bento Grid (7+5 top, 5+7 bottom) */}
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-12">
-          <article className="frosted-surface relative overflow-hidden rounded-2xl p-6 md:col-span-7">
-            <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A5D8FF]/14 text-[#A5D8FF]">
-                <Keyboard size={22} />
-              </span>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-slate-300">
-                CGEventTap + WH_KEYBOARD_LL
-              </span>
-            </div>
-            <h3 className="mt-5 text-xl font-semibold text-white">
-              Selective Input &amp; Media Key Freeze
-            </h3>
-            <p className="mt-2 max-w-[54ch] text-sm leading-relaxed text-slate-300">
-              Lock Keyboard Only, Trackpad Only, or Both. Swallows standard typing, modifiers, MacBook top-row brightness and volume keys, Windows Start keys, clicks, scrolling, and multi-finger gestures.
-            </p>
-          </article>
-
-          <article className="relative overflow-hidden rounded-2xl border border-white/12 bg-[#05080D] p-6 md:col-span-5">
-            <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/8 text-[#A5D8FF]">
-                <MoonStars size={22} />
-              </span>
-              <span className="font-mono text-xs text-slate-400">93% deep black</span>
-            </div>
-            <h3 className="mt-5 text-xl font-semibold text-white">
-              Dim Screen for Smudge Contrast
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              Covers every connected monitor with a near-black canvas and hides the cursor so dust and fingerprints pop immediately while keeping your laptop awake.
-            </p>
-          </article>
-
-          <article className="frosted-surface rounded-2xl p-6 md:col-span-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A5D8FF]/14 text-[#A5D8FF]">
-              <Timer size={22} />
-            </span>
-            <h3 className="mt-5 text-xl font-semibold text-white">
-              Bounded Preset &amp; Custom Timers
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              One-click presets (30s, 1m, 2m, 3m) or a custom duration clamped strictly between 5 seconds and 15 minutes so an accidental indefinite lockout is impossible.
-            </p>
-          </article>
-
-          <article className="rounded-2xl border border-[#A5D8FF]/24 bg-[linear-gradient(135deg,rgba(165,216,255,0.12),rgba(18,26,36,0.82))] p-6 md:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A5D8FF]/20 text-[#A5D8FF]">
-                <ShieldCheck size={22} />
-              </span>
-              <div className="flex items-center gap-2 font-mono text-xs text-[#A5D8FF]">
-                <kbd className="rounded-md border border-[#A5D8FF]/40 bg-[#0A0F16]/80 px-2.5 py-1">
-                  esc
-                </kbd>
-                <span>Hold 3.0s</span>
+        {/* Asymmetric 2x2 Control Center Bento Grid */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+          {/* Card 1: Selective Input Lock (7 cols) */}
+          <div className="glass-card flex min-h-[210px] flex-col justify-between rounded-3xl p-7 md:col-span-7">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A5D8FF]/25 bg-[#A5D8FF]/15 text-[#A5D8FF]">
+                <Keyboard size={21} />
               </div>
+              <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-300">
+                Keyboard • Trackpad • Both
+              </span>
             </div>
-            <h3 className="mt-5 text-xl font-semibold text-white">
-              Key-Repeat-Independent Esc Failsafe
-            </h3>
-            <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-slate-200">
-              Holding Esc for 3 seconds unlocks immediately in every mode, even when Trackpad-Only is active or OS key repeat is turned off. Closing your laptop lid or quitting Still also restores input instantly.
-            </p>
-          </article>
+            <div>
+              <h3 className="mb-2 text-xl font-semibold text-white">Selective Input Lock</h3>
+              <p className="text-sm leading-relaxed text-slate-400">
+                Lock only your keyboard while keeping your trackpad active, freeze just the trackpad, or lock both together—blocking keys, top-row media controls, clicks, and multi-finger gestures.
+              </p>
+            </div>
+          </div>
+
+          {/* Card 2: Dim Screen for Cleaning (5 cols) */}
+          <div className="glass-card flex min-h-[210px] flex-col justify-between rounded-3xl p-7 md:col-span-5">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-sky-300/25 bg-sky-400/15 text-sky-300">
+              <Moon size={21} />
+            </div>
+            <div>
+              <h3 className="mb-2 text-xl font-semibold text-white">Dim Screen for Cleaning</h3>
+              <p className="text-sm leading-relaxed text-slate-400">
+                Drops a sleek, near-black curtain across all connected displays and hides the cursor so dust and fingerprints pop out instantly.
+              </p>
+            </div>
+          </div>
+
+          {/* Card 3: Custom Timers (5 cols) */}
+          <div className="glass-card flex min-h-[210px] flex-col justify-between rounded-3xl p-7 md:col-span-5">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-indigo-300/25 bg-indigo-400/15 text-indigo-300">
+              <Clock size={21} />
+            </div>
+            <div>
+              <h3 className="mb-2 text-xl font-semibold text-white">Preset &amp; Custom Timers</h3>
+              <p className="text-sm leading-relaxed text-slate-400">
+                Jump in with 30s, 1m, 2m, or 3m presets—or dial in any custom duration safely clamped between 5 seconds and 15 minutes.
+              </p>
+            </div>
+          </div>
+
+          {/* Card 4: 3-Second Esc Failsafe (7 cols) */}
+          <div className="glass-card flex min-h-[210px] flex-col justify-between rounded-3xl p-7 md:col-span-7">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-300/25 bg-emerald-400/15 text-emerald-300">
+                <ShieldCheck size={21} />
+              </div>
+              <kbd className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-xs text-white">
+                Hold Esc • 3s
+              </kbd>
+            </div>
+            <div>
+              <h3 className="mb-2 text-xl font-semibold text-white">3-Second Esc Failsafe</h3>
+              <p className="text-sm leading-relaxed text-slate-400">
+                Never worry about getting locked out. Holding{' '}
+                <strong className="text-slate-200">Esc</strong> for 3 seconds works in every mode (even with OS key repeat off), and closing the lid or quitting Still restores input instantly.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -203,96 +245,136 @@ export function PrivacyPanel() {
   return (
     <section
       id="panel-privacy"
-      className="panel-scene flex min-h-[100dvh] w-full shrink-0 items-center px-4 pt-20 pb-12 sm:px-6 md:w-screen lg:px-12"
+      className="relative flex min-h-[100dvh] w-full shrink-0 items-center justify-center px-5 pt-24 pb-16 md:h-screen md:w-screen md:px-16 md:pt-22 md:pb-14"
     >
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-        {/* Left: 3 Verb-Led Workflow Blocks */}
-        <div className="space-y-5 lg:col-span-6">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Clean in seconds. Zero keystrokes recorded.
-          </h2>
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left Column: 3-Step Flow */}
+        <div className="space-y-6 lg:col-span-6">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A5D8FF]">
+              Effortless Workflow
+            </span>
+            <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+              Clean in seconds.
+              <br />
+              Right back to work.
+            </h2>
+          </div>
 
-          <div className="space-y-3.5 pt-2">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4.5">
-              <h3 className="text-base font-semibold text-white">
-                Select devices from the menu bar or tray
-              </h3>
-              <p className="mt-1 text-sm text-slate-400">
-                Freeze your keyboard, trackpad, or both depending on whether you are wiping keys, palm rests, or display glass.
-              </p>
+          <div className="space-y-4">
+            <div className="glass-card flex items-start gap-4 rounded-2xl p-5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#A5D8FF]/15 text-sm font-bold text-[#A5D8FF]">
+                01
+              </div>
+              <div>
+                <h4 className="text-base font-semibold text-white">
+                  Click Still in your menu bar or tray
+                </h4>
+                <p className="mt-1 text-sm text-slate-400">
+                  Select Keyboard, Trackpad, or both, and pick how long you need.
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4.5">
-              <h3 className="text-base font-semibold text-white">
-                Wipe against a high-contrast dark screen
-              </h3>
-              <p className="mt-1 text-sm text-slate-400">
-                Still prevents idle display sleep during your timer so smudges stay visible without touching power settings.
-              </p>
+            <div className="glass-card flex items-start gap-4 rounded-2xl p-5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#A5D8FF]/15 text-sm font-bold text-[#A5D8FF]">
+                02
+              </div>
+              <div>
+                <h4 className="text-base font-semibold text-white">
+                  Wipe your screen &amp; keys freely
+                </h4>
+                <p className="mt-1 text-sm text-slate-400">
+                  Every accidental press, shortcut, and swipe is silently swallowed while your Mac stays awake.
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4.5">
-              <h3 className="text-base font-semibold text-white">
-                Resume work automatically
-              </h3>
-              <p className="mt-1 text-sm text-slate-400">
-                Input hooks detach cleanly when the countdown reaches zero, or early whenever you hold Esc for 3 seconds.
-              </p>
+            <div className="glass-card flex items-start gap-4 rounded-2xl p-5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#A5D8FF]/15 text-sm font-bold text-[#A5D8FF]">
+                03
+              </div>
+              <div>
+                <h4 className="text-base font-semibold text-white">
+                  Auto-unlocks when time’s up
+                </h4>
+                <p className="mt-1 text-sm text-slate-400">
+                  Your workspace is untouched—zero restarts, zero reopened tabs.
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Right: Zero-Trust Privacy Card */}
+        {/* Right Column: Privacy by Design Card */}
         <div className="lg:col-span-6">
-          <div className="frosted-surface rounded-2xl p-7 sm:p-8">
-            <h3 className="text-2xl font-bold text-white">
-              Zero-Trust Input Architecture
+          <div className="glass-card relative overflow-hidden rounded-[28px] border-emerald-400/20 p-8">
+            <div className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-emerald-400/10 blur-3xl" />
+
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
+              <ShieldCheck size={14} weight="bold" />
+              <span>Privacy by Design</span>
+            </div>
+
+            <h3 className="mb-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Zero keystrokes logged. Ever.
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-              Any utility that intercepts keyboard events deserves scrutiny. Still contains zero networking code and discards intercepted events in memory without inspecting characters.
+            <p className="mb-6 text-sm leading-relaxed text-slate-400">
+              Because Still pauses input at the OS level, it requests Accessibility permission on macOS. We built Still with radical transparency so you can audit every line of code.
             </p>
 
-            <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div className="rounded-xl border border-white/8 bg-[#0A0F16]/70 p-4">
-                <WifiSlash size={20} className="text-[#A5D8FF]" />
-                <div className="mt-2.5 text-sm font-semibold text-white">100% Offline</div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                  No analytics SDKs, update pings, crash reporters, or outbound sockets.
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-white/8 bg-[#0A0F16]/70 p-4">
-                <EyeSlash size={20} className="text-[#A5D8FF]" />
-                <div className="mt-2.5 text-sm font-semibold text-white">No Keystrokes Logged</div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                  Only keyCode 53 / VK_ESCAPE is checked for the 3s unlock before dropping blocked events.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-white/10 pt-5 text-xs">
-              <a
-                href={SITE_LINKS.macosSourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 font-medium text-[#A5D8FF] hover:underline"
-              >
-                <Code size={15} />
-                <span>Inspect macOS InputBlocker.swift</span>
-                <ArrowUpRight size={13} />
-              </a>
-
-              <a
-                href={SITE_LINKS.windowsSourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 font-medium text-[#A5D8FF] hover:underline"
-              >
-                <Code size={15} />
-                <span>Inspect Windows InputBlocker.cs</span>
-                <ArrowUpRight size={13} />
-              </a>
-            </div>
+            <ul className="space-y-3.5">
+              <li className="flex items-center gap-3 text-sm text-slate-200">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
+                  <Check size={12} weight="bold" />
+                </span>
+                <span>
+                  <strong>100% Offline</strong> — No internet connection or background servers
+                </span>
+              </li>
+              <li className="flex items-center gap-3 text-sm text-slate-200">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
+                  <Check size={12} weight="bold" />
+                </span>
+                <span>
+                  <strong>Zero Telemetry</strong> — No analytics, tracking, or crash uploads
+                </span>
+              </li>
+              <li className="flex items-center gap-3 text-sm text-slate-200">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
+                  <Check size={12} weight="bold" />
+                </span>
+                <span>
+                  <strong>No Keystroke Recording</strong> — Events are dropped immediately in memory
+                </span>
+              </li>
+              <li className="flex items-center gap-3 text-sm text-slate-200">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
+                  <Check size={12} weight="bold" />
+                </span>
+                <span>
+                  <strong>Open Source &amp; Auditable</strong> — Inspect{' '}
+                  <a
+                    href={SITE_LINKS.macosSourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[#A5D8FF] underline decoration-[#A5D8FF]/40 underline-offset-2 hover:decoration-[#A5D8FF]"
+                  >
+                    macOS
+                  </a>{' '}
+                  &amp;{' '}
+                  <a
+                    href={SITE_LINKS.windowsSourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[#A5D8FF] underline decoration-[#A5D8FF]/40 underline-offset-2 hover:decoration-[#A5D8FF]"
+                  >
+                    Windows
+                  </a>{' '}
+                  source on GitHub
+                </span>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
@@ -306,141 +388,141 @@ export function DownloadPanel({ visitorOS }: { visitorOS: VisitorOS }) {
   return (
     <section
       id="panel-download"
-      className="panel-scene flex min-h-[100dvh] w-full shrink-0 items-center px-4 pt-20 pb-12 sm:px-6 md:w-screen lg:px-12"
+      className="relative flex min-h-[100dvh] w-full shrink-0 items-center justify-center px-5 pt-24 pb-16 md:h-screen md:w-screen md:px-16 md:pt-22 md:pb-14"
     >
-      <div className="mx-auto w-full max-w-6xl">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Download Still. Free &amp; MIT Open Source.
-            </h2>
-            <p className="mt-2 text-base text-slate-300">
-              Native binaries served directly from GitHub Releases with SHA-256 checksums.
-            </p>
-          </div>
-
-          <a
-            href={SITE_LINKS.latestReleaseUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A5D8FF] hover:underline"
-          >
-            <span>View release notes</span>
-            <ArrowUpRight size={15} />
-          </a>
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col justify-between">
+        <div className="mx-auto mb-9 max-w-2xl text-center">
+          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A5D8FF]">
+            Get Still
+          </span>
+          <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
+            Built for macOS &amp; Windows.
+          </h2>
+          <p className="mt-3 text-sm text-slate-400 sm:text-base">
+            Download native builds directly from GitHub Releases, or inspect the full source code.
+          </p>
         </div>
 
-        {/* Side-by-side OS Cards */}
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+        {/* 2 Platform Cards */}
+        <div className="mx-auto mb-8 grid w-full max-w-3xl grid-cols-1 gap-6 md:grid-cols-2">
           {/* macOS Card */}
           <div
-            className={`frosted-surface flex flex-col justify-between rounded-2xl p-6 sm:p-7 ${
-              isMac ? 'ring-1 ring-[#A5D8FF]/45' : ''
+            className={`glass-card flex flex-col justify-between rounded-3xl p-6 ${
+              isMac ? 'border-[#A5D8FF]/35 bg-[#A5D8FF]/[0.06]' : ''
             }`}
           >
             <div>
-              <div className="flex items-center justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/8 text-white">
-                  <AppleLogo size={24} weight="fill" />
-                </span>
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-slate-300">
-                  macOS 14.0+ Universal
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#A5D8FF]/20 text-[#A5D8FF]">
+                  <AppleLogo size={21} weight="fill" />
+                </div>
+                <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
+                  macOS 14+ Universal
                 </span>
               </div>
-
-              <h3 className="mt-5 text-2xl font-bold text-white">Still for macOS</h3>
-              <p className="mt-1.5 text-sm text-slate-300">
-                Native Swift 6 &amp; SwiftUI menu bar agent for Apple Silicon and Intel MacBooks. Zero dependencies.
+              <h3 className="text-xl font-bold text-white">macOS</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                Native Swift 6 &amp; SwiftUI menu bar app. Supports Apple Silicon &amp; Intel on macOS 14+.
               </p>
-
-              <a
-                href={SITE_LINKS.macosDmgUrl}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#A5D8FF] px-5 py-3 text-sm font-semibold text-[#0A1626] transition-transform hover:bg-[#BAE1FF] active:scale-[0.98]"
-              >
-                <DownloadSimple size={17} weight="bold" />
-                <span>Download Still-macOS.dmg</span>
-              </a>
             </div>
 
-            <div className="setup-accordion mt-5 border-t border-white/10 pt-4">
-              <details>
-                <summary className="text-xs font-medium text-slate-300 hover:text-white">
-                  <CaretDown size={13} weight="bold" className="accordion-chevron shrink-0 text-[#A5D8FF]" />
-                  <span>First-run Gatekeeper &amp; Accessibility steps</span>
-                </summary>
-                <ol className="mt-2.5 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-400">
-                  <li>Drag Still.app into Applications and open it once.</li>
-                  <li>
-                    Because open-source builds are unsigned, open System Settings &gt; Privacy &amp; Security and click Open Anyway.
-                  </li>
-                  <li>
-                    Click Still in your menu bar, select Grant Access, and enable Still under Accessibility.
-                  </li>
-                </ol>
-              </details>
+            <div className="mt-5 space-y-3">
+              <a
+                href={SITE_LINKS.macosDmgUrl}
+                className="block w-full rounded-xl bg-[#A5D8FF] py-3 text-center text-sm font-semibold text-slate-950 transition-all hover:bg-[#8CC8FF] active:scale-[0.98]"
+              >
+                Download Still-macOS.dmg
+              </a>
+
+              <div className="setup-accordion border-t border-white/10 pt-3">
+                <details>
+                  <summary className="text-[11.5px] font-medium text-slate-300 hover:text-white">
+                    <CaretDown size={12} weight="bold" className="accordion-chevron shrink-0 text-[#A5D8FF]" />
+                    <span>Gatekeeper &amp; Accessibility setup</span>
+                  </summary>
+                  <ol className="mt-2 list-decimal space-y-1 pl-4 text-[11px] leading-relaxed text-slate-400">
+                    <li>Drag Still.app to Applications and open it once.</li>
+                    <li>Allow via System Settings → Privacy &amp; Security → Open Anyway.</li>
+                    <li>Enable Still under Privacy &amp; Security → Accessibility.</li>
+                  </ol>
+                </details>
+              </div>
             </div>
           </div>
 
           {/* Windows Card */}
           <div
-            className={`frosted-surface flex flex-col justify-between rounded-2xl p-6 sm:p-7 ${
-              !isMac ? 'ring-1 ring-[#A5D8FF]/45' : ''
+            className={`glass-card flex flex-col justify-between rounded-3xl p-6 ${
+              !isMac ? 'border-[#A5D8FF]/35 bg-[#A5D8FF]/[0.06]' : ''
             }`}
           >
             <div>
-              <div className="flex items-center justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/8 text-white">
-                  <WindowsLogo size={24} weight="fill" />
-                </span>
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-slate-300">
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.08] text-slate-200">
+                  <WindowsLogo size={21} weight="fill" />
+                </div>
+                <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
                   Windows 10 / 11 x64
                 </span>
               </div>
-
-              <h3 className="mt-5 text-2xl font-bold text-white">Still for Windows</h3>
-              <p className="mt-1.5 text-sm text-slate-300">
-                Standalone single-file .NET 8 WPF system tray utility with Win32 low-level input hooks. No runtime install required.
+              <h3 className="text-xl font-bold text-white">Windows</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                Standalone single-file .NET 8 WPF system tray utility with Win32 low-level hooks.
               </p>
-
-              <a
-                href={SITE_LINKS.windowsExeUrl}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#A5D8FF] px-5 py-3 text-sm font-semibold text-[#0A1626] transition-transform hover:bg-[#BAE1FF] active:scale-[0.98]"
-              >
-                <DownloadSimple size={17} weight="bold" />
-                <span>Download Still-Windows-x64.exe</span>
-              </a>
             </div>
 
-            <div className="setup-accordion mt-5 border-t border-white/10 pt-4">
-              <details>
-                <summary className="text-xs font-medium text-slate-300 hover:text-white">
-                  <CaretDown size={13} weight="bold" className="accordion-chevron shrink-0 text-[#A5D8FF]" />
-                  <span>First-run Windows SmartScreen steps</span>
-                </summary>
-                <ol className="mt-2.5 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-400">
-                  <li>Launch Still-Windows-x64.exe.</li>
-                  <li>
-                    If Windows SmartScreen appears on first run, click More info and choose Run anyway.
-                  </li>
-                  <li>
-                    Click the Still pause-sparkle icon in your taskbar system tray whenever you want to wipe your laptop.
-                  </li>
-                </ol>
-              </details>
+            <div className="mt-5 space-y-3">
+              <a
+                href={SITE_LINKS.windowsExeUrl}
+                className="block w-full rounded-xl bg-[#A5D8FF] py-3 text-center text-sm font-semibold text-slate-950 transition-all hover:bg-[#8CC8FF] active:scale-[0.98]"
+              >
+                Download Still-Windows-x64.exe
+              </a>
+
+              <div className="setup-accordion border-t border-white/10 pt-3">
+                <details>
+                  <summary className="text-[11.5px] font-medium text-slate-300 hover:text-white">
+                    <CaretDown size={12} weight="bold" className="accordion-chevron shrink-0 text-[#A5D8FF]" />
+                    <span>Windows SmartScreen note</span>
+                  </summary>
+                  <ol className="mt-2 list-decimal space-y-1 pl-4 text-[11px] leading-relaxed text-slate-400">
+                    <li>Run Still-Windows-x64.exe (no .NET install needed).</li>
+                    <li>If SmartScreen appears, click More info → Run anyway.</li>
+                    <li>Click the Still icon in the taskbar tray to start cleaning.</li>
+                  </ol>
+                </details>
+              </div>
             </div>
           </div>
         </div>
 
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/8 pt-5 text-xs text-slate-500">
-          <span>Still - Open-source laptop cleaning utility (MIT License)</span>
-          <a
-            href={SITE_LINKS.repoUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-slate-400 hover:text-white"
-          >
-            GitHub Repository
-          </a>
+        {/* Minimal Footer */}
+        <footer className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-5 text-xs text-slate-500 sm:flex-row">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-slate-300">Still</span>
+            <span>•</span>
+            <span>Pause to Clean.</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <a
+              href={SITE_LINKS.latestReleaseUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-slate-400 hover:text-[#A5D8FF]"
+            >
+              <span>Release Notes</span>
+              <ArrowUpRight size={12} />
+            </a>
+            <a
+              href={SITE_LINKS.repoUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-slate-400 hover:text-[#A5D8FF]"
+            >
+              <span>GitHub (MIT)</span>
+              <ArrowUpRight size={12} />
+            </a>
+          </div>
         </footer>
       </div>
     </section>
