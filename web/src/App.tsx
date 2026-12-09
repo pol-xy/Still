@@ -7,7 +7,6 @@ import {
   FeaturesPanel,
   PrivacyPanel,
   DownloadPanel,
-  MacFirstRunGuideModal,
 } from './components/Panels';
 
 const TOTAL_PANELS = PANEL_ITEMS.length;
@@ -16,7 +15,6 @@ export function App() {
   const visitorOS = useMemo(() => detectVisitorOS(), []);
   const [activeIndex, setActiveIndex] = useState(0);
   const [showScrollHint, setShowScrollHint] = useState(true);
-  const [showMacGuide, setShowMacGuide] = useState(false);
 
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
@@ -165,25 +163,13 @@ export function App() {
           ref={trackRef}
           className="flex flex-col will-change-transform md:h-screen md:w-[500vw] md:flex-row"
         >
-          <HeroPanel
-            visitorOS={visitorOS}
-            onJumpToPanel={goToPanel}
-            onMacDownloadClick={() => setShowMacGuide(true)}
-          />
+          <HeroPanel visitorOS={visitorOS} onJumpToPanel={goToPanel} />
           <DemoPanel onCleaningChange={handleCleaningChange} />
           <FeaturesPanel />
           <PrivacyPanel />
-          <DownloadPanel
-            visitorOS={visitorOS}
-            onMacDownloadClick={() => setShowMacGuide(true)}
-          />
+          <DownloadPanel visitorOS={visitorOS} />
         </div>
       </main>
-
-      <MacFirstRunGuideModal
-        open={showMacGuide}
-        onClose={() => setShowMacGuide(false)}
-      />
 
       {/* Persistent Bottom Progress Bar & Scroll Hint */}
       <div className="pointer-events-none fixed right-0 bottom-0 left-0 z-40 hidden md:block">

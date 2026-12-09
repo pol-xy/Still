@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   AppleLogo,
   WindowsLogo,
@@ -10,7 +8,6 @@ import {
   CaretDown,
   ArrowUpRight,
   Check,
-  X,
 } from '@phosphor-icons/react';
 import { SITE_LINKS, type VisitorOS } from '../config/site';
 import { TiltLogoCard } from './TiltLogoCard';
@@ -19,10 +16,9 @@ import { InteractivePopoverDemo } from './InteractivePopoverDemo';
 interface HeroPanelProps {
   visitorOS: VisitorOS;
   onJumpToPanel: (index: number) => void;
-  onMacDownloadClick?: () => void;
 }
 
-export function HeroPanel({ visitorOS, onJumpToPanel, onMacDownloadClick }: HeroPanelProps) {
+export function HeroPanel({ visitorOS, onJumpToPanel }: HeroPanelProps) {
   const isMac = visitorOS === 'macos';
   const primaryUrl = isMac ? SITE_LINKS.macosDmgUrl : SITE_LINKS.windowsExeUrl;
   const primaryLabel = isMac ? 'Download for macOS' : 'Download for Windows';
@@ -55,9 +51,6 @@ export function HeroPanel({ visitorOS, onJumpToPanel, onMacDownloadClick }: Hero
           <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <a
               href={primaryUrl}
-              onClick={() => {
-                if (isMac) onMacDownloadClick?.();
-              }}
               className="inline-flex items-center gap-2.5 rounded-2xl bg-[#A5D8FF] px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_12px_35px_rgba(165,216,255,0.28)] transition-all hover:bg-[#8CC8FF] active:scale-[0.98] sm:text-[15px]"
             >
               {isMac ? (
@@ -389,13 +382,7 @@ export function PrivacyPanel() {
   );
 }
 
-export function DownloadPanel({
-  visitorOS,
-  onMacDownloadClick,
-}: {
-  visitorOS: VisitorOS;
-  onMacDownloadClick?: () => void;
-}) {
+export function DownloadPanel({ visitorOS }: { visitorOS: VisitorOS }) {
   const isMac = visitorOS === 'macos';
 
   return (
@@ -442,7 +429,6 @@ export function DownloadPanel({
             <div className="mt-5 space-y-3">
               <a
                 href={SITE_LINKS.macosDmgUrl}
-                onClick={() => onMacDownloadClick?.()}
                 className="block w-full rounded-xl bg-[#A5D8FF] py-3 text-center text-sm font-semibold text-slate-950 transition-all hover:bg-[#8CC8FF] active:scale-[0.98]"
               >
                 Download Still-macOS.dmg
@@ -544,105 +530,5 @@ export function DownloadPanel({
         </footer>
       </div>
     </section>
-  );
-}
-
-export function MacFirstRunGuideModal({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
-  const [copied, setCopied] = useState(false);
-  if (!open) return null;
-
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="mac-setup-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-    >
-      <div
-        className="absolute inset-0 bg-[#04070C]/80 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      <div className="still-popover relative z-10 w-full max-w-md rounded-3xl p-6 text-left">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#A5D8FF]/18 text-[#A5D8FF]">
-              <AppleLogo size={20} weight="fill" />
-            </div>
-            <div>
-              <h3 id="mac-setup-title" className="text-lg font-bold text-white">
-                Downloading Still for macOS
-              </h3>
-              <p className="text-xs text-slate-400">
-                1-minute first-run setup for unsigned open-source builds
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close guide"
-            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-400 hover:bg-white/10 hover:text-white"
-          >
-            <X size={15} weight="bold" />
-          </button>
-        </div>
-
-        <ol className="mt-5 space-y-3 text-xs leading-relaxed text-slate-300">
-          <li className="rounded-xl border border-white/8 bg-white/[0.04] p-3">
-            <strong className="text-white">1. Install &amp; open once:</strong>{' '}
-            Open <code className="font-mono text-[#A5D8FF]">Still-macOS.dmg</code>, drag{' '}
-            <strong className="text-white">Still.app</strong> into{' '}
-            <strong className="text-white">Applications</strong>, and double-click it.
-          </li>
-          <li className="rounded-xl border border-amber-400/25 bg-amber-500/10 p-3">
-            <strong className="text-amber-200">
-              2. When macOS says &ldquo;Still Not Opened&rdquo;:
-            </strong>{' '}
-            Click <strong className="text-white">Done</strong> (do <em>not</em> click Move to Trash). Then open{' '}
-            <strong className="text-white">
-              System Settings → Privacy &amp; Security
-            </strong>
-            , scroll down, and click{' '}
-            <strong className="text-white">Open Anyway</strong>.
-          </li>
-          <li className="rounded-xl border border-white/8 bg-white/[0.04] p-3">
-            <strong className="text-white">3. Enable Accessibility:</strong>{' '}
-            Click the Still pause icon in your top-right menu bar, click{' '}
-            <strong className="text-white">Grant Access…</strong>, and toggle Still ON.
-          </li>
-        </ol>
-
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              navigator.clipboard?.writeText('open "x-apple.systempreferences:com.apple.preference.security?Privacy_Security"');
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 2000);
-            }}
-            className="text-[11px] font-medium text-slate-400 hover:text-[#A5D8FF]"
-          >
-            {copied ? 'Copied Settings command!' : 'Copy Settings shortcut'}
-          </button>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full bg-[#A5D8FF] px-5 py-2 text-xs font-semibold text-slate-950 hover:bg-[#8CC8FF]"
-          >
-            Got it
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body,
   );
 }
