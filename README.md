@@ -32,7 +32,7 @@
 
 <p align="center">
   <a href="https://still-clean.vercel.app">
-    <img src="assets/design/Still%20Menu%20Bar%20Popover%20UI.jpeg" width="320" alt="Still Menu Bar Popover UI" />
+    <img src="assets/still-preview.jpg" width="320" alt="Still Menu Bar Popover UI" />
   </a>
 </p>
 
