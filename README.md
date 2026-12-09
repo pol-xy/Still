@@ -36,7 +36,7 @@
   </a>
 </p>
 
-> Try the live interactive popover, countdown timer, and 3-second `Esc` failsafe right in your browser at **[still-clean.vercel.app](https://still-clean.vercel.app)**.
+> Try Still at **[still-clean.vercel.app](https://still-clean.vercel.app)**.
 
 ---
 
