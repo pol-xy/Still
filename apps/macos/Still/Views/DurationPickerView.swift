@@ -73,16 +73,13 @@ struct DurationPickerView: View {
     private var customDurationRow: some View {
         HStack(spacing: 8) {
             HStack(spacing: 4) {
-                Button {
-                    stepCustomValue(by: -1)
-                } label: {
-                    Image(systemName: "minus")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(Color.white.opacity(0.75))
-                        .frame(width: 24, height: 26)
-                        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                HoldStepperButton(
+                    systemImage: "minus",
+                    accessibilityLabel: "Decrease duration"
+                ) { heldSeconds in
+                    let step = (config.customUnit == .seconds && heldSeconds > 1.1) ? -5 : -1
+                    stepCustomValue(by: step)
                 }
-                .buttonStyle(.plain)
 
                 TextField(
                     "Duration",
@@ -112,16 +109,13 @@ struct DurationPickerView: View {
                     config.clampCustomInput()
                 }
 
-                Button {
-                    stepCustomValue(by: 1)
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(Color.white.opacity(0.75))
-                        .frame(width: 24, height: 26)
-                        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                HoldStepperButton(
+                    systemImage: "plus",
+                    accessibilityLabel: "Increase duration"
+                ) { heldSeconds in
+                    let step = (config.customUnit == .seconds && heldSeconds > 1.1) ? 5 : 1
+                    stepCustomValue(by: step)
                 }
-                .buttonStyle(.plain)
             }
 
             Spacer()
@@ -172,8 +166,7 @@ struct DurationPickerView: View {
     private func stepCustomValue(by delta: Int) {
         switch config.customUnit {
         case .seconds:
-            let step = delta * 5
-            let next = config.customValue + step
+            let next = config.customValue + delta
             config.customValue = min(LockConfig.maxDurationSeconds, max(LockConfig.minDurationSeconds, next))
         case .minutes:
             let next = config.customValue + delta
@@ -191,5 +184,80 @@ struct DurationPickerView: View {
         case .minutes:
             config.customValue = max(1, min(15, Int(round(Double(clampedTotal) / 60.0))))
         }
+    }
+}
+
+private struct HoldStepperButton: View {
+    let systemImage: String
+    let accessibilityLabel: String
+    let onStep: (TimeInterval) -> Void
+
+    @State private var isPressed: Bool = false
+    @State private var holdStartUptime: TimeInterval = 0
+    @State private var tickCount: Int = 0
+    @State private var repeatTimer: Timer?
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(Color.white.opacity(isPressed ? 0.95 : 0.75))
+            .frame(width: 24, height: 26)
+            .background(
+                Color.white.opacity(isPressed ? 0.14 : 0.07),
+                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+            )
+            .scaleEffect(isPressed ? 0.94 : 1.0)
+            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        if !isPressed {
+                            beginHold()
+                        }
+                    }
+                    .onEnded { _ in
+                        endHold()
+                    }
+            )
+            .onDisappear {
+                endHold()
+            }
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction {
+                onStep(0)
+            }
+    }
+
+    private func beginHold() {
+        isPressed = true
+        holdStartUptime = ProcessInfo.processInfo.systemUptime
+        tickCount = 0
+        onStep(0)
+
+        let timer = Timer(timeInterval: 0.05, repeats: true) { _ in
+            MainActor.assumeIsolated {
+                guard isPressed else { return }
+                tickCount += 1
+                let held = ProcessInfo.processInfo.systemUptime - holdStartUptime
+                guard held >= 0.32 else { return }
+
+                if held < 0.95 {
+                    if tickCount.isMultiple(of: 2) {
+                        onStep(held)
+                    }
+                } else {
+                    onStep(held)
+                }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        repeatTimer = timer
+    }
+
+    private func endHold() {
+        repeatTimer?.invalidate()
+        repeatTimer = nil
+        isPressed = false
     }
 }

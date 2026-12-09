@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Still.Windows.Core;
 using Still.Windows.State;
 
@@ -14,6 +15,10 @@ public partial class MainWindow : Window
     private readonly StillController _controller;
     private readonly Action _openSettingsAction;
     private readonly Action _quitAction;
+    private readonly DispatcherTimer _holdStepTimer;
+    private int _holdStepDirection;
+    private long _holdStartedTick;
+    private int _holdTickCount;
     private bool _updatingCustomTextBox;
 
     private static readonly SolidColorBrush WhiteBrush = new(Colors.White);
@@ -39,7 +44,35 @@ public partial class MainWindow : Window
         _quitAction = quitAction;
 
         _controller.PropertyChanged += OnControllerPropertyChanged;
-        Closed += (_, _) => _controller.PropertyChanged -= OnControllerPropertyChanged;
+        Closed += (_, _) =>
+        {
+            _holdStepTimer.Stop();
+            _controller.PropertyChanged -= OnControllerPropertyChanged;
+        };
+
+        _holdStepTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+        _holdStepTimer.Tick += (_, _) =>
+        {
+            if (_holdStepDirection == 0)
+            {
+                return;
+            }
+
+            _holdTickCount++;
+            long heldMs = Environment.TickCount64 - _holdStartedTick;
+            if (heldMs < 320)
+            {
+                return;
+            }
+
+            if (heldMs < 950 && _holdTickCount % 2 != 0)
+            {
+                return;
+            }
+
+            int stepSize = (_controller.Config.CustomUnit == CustomUnit.Seconds && heldMs > 1100) ? 5 : 1;
+            _controller.StepCustomValue(_holdStepDirection * stepSize);
+        };
 
         RefreshUi();
     }
@@ -212,11 +245,32 @@ public partial class MainWindow : Window
     private void OnPresetCustomClick(object sender, MouseButtonEventArgs e) =>
         _controller.SelectPreset(DurationPreset.Custom);
 
-    private void OnStepMinusClick(object sender, MouseButtonEventArgs e) =>
-        _controller.StepCustomValue(-1);
+    private void OnStepMinusDown(object sender, MouseButtonEventArgs e) =>
+        StartHoldStep(-1);
 
-    private void OnStepPlusClick(object sender, MouseButtonEventArgs e) =>
-        _controller.StepCustomValue(1);
+    private void OnStepPlusDown(object sender, MouseButtonEventArgs e) =>
+        StartHoldStep(1);
+
+    private void OnStepButtonUp(object sender, MouseButtonEventArgs e) =>
+        StopHoldStep();
+
+    private void OnStepButtonLeave(object sender, MouseEventArgs e) =>
+        StopHoldStep();
+
+    private void StartHoldStep(int direction)
+    {
+        _holdStepDirection = direction;
+        _holdStartedTick = Environment.TickCount64;
+        _holdTickCount = 0;
+        _controller.StepCustomValue(direction);
+        _holdStepTimer.Start();
+    }
+
+    private void StopHoldStep()
+    {
+        _holdStepTimer.Stop();
+        _holdStepDirection = 0;
+    }
 
     private void OnCustomValueTextChanged(object sender, TextChangedEventArgs e)
     {

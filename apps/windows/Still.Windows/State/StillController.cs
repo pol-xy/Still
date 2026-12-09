@@ -270,7 +270,7 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
         }
 
         int next = _config.CustomUnit == CustomUnit.Seconds
-            ? Math.Clamp(_config.CustomValue + (delta * 5), LockConfig.MinDurationSeconds, LockConfig.MaxDurationSeconds)
+            ? Math.Clamp(_config.CustomValue + delta, LockConfig.MinDurationSeconds, LockConfig.MaxDurationSeconds)
             : Math.Clamp(_config.CustomValue + delta, 1, 15);
 
         Config = _config with { CustomValue = next };

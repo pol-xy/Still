@@ -238,7 +238,10 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Orientation="Horizontal">
-                            <Border Width="24" Height="26" CornerRadius="6" Background="#14FFFFFF" Cursor="Hand" MouseLeftButtonUp="OnStepMinusClick">
+                            <Border Width="24" Height="26" CornerRadius="6" Background="#14FFFFFF" Cursor="Hand"
+                                    MouseLeftButtonDown="OnStepMinusDown"
+                                    MouseLeftButtonUp="OnStepButtonUp"
+                                    MouseLeave="OnStepButtonLeave">
                                 <TextBlock Text="−" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBox x:Name="CustomValueTextBox"
@@ -255,7 +258,10 @@
                                      HorizontalContentAlignment="Center"
                                      VerticalContentAlignment="Center"
                                      TextChanged="OnCustomValueTextChanged" />
-                            <Border Width="24" Height="26" CornerRadius="6" Background="#14FFFFFF" Cursor="Hand" MouseLeftButtonUp="OnStepPlusClick">
+                            <Border Width="24" Height="26" CornerRadius="6" Background="#14FFFFFF" Cursor="Hand"
+                                    MouseLeftButtonDown="OnStepPlusDown"
+                                    MouseLeftButtonUp="OnStepButtonUp"
+                                    MouseLeave="OnStepButtonLeave">
                                 <TextBlock Text="+" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </StackPanel>
