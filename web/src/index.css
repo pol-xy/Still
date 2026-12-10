@@ -240,3 +240,174 @@ body {
 .setup-accordion details[open] > summary .accordion-chevron {
   rotate: 0deg;
 }
+
+/* Upvote Nav Pill & Micro-Interaction */
+.upvote-pill {
+  transition:
+    border-color 180ms ease-out,
+    background-color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    color 180ms ease-out,
+    scale 140ms ease-out;
+}
+
+.upvote-pill:hover {
+  border-color: rgba(52, 211, 153, 0.42);
+  background-color: rgba(52, 211, 153, 0.09);
+  box-shadow: 0 0 20px rgba(52, 211, 153, 0.16);
+}
+
+.upvote-pill:active {
+  scale: 0.96;
+}
+
+.upvote-pill:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 2px;
+}
+
+.upvote-triangle {
+  transition: filter 180ms ease-out, transform 180ms ease-out;
+}
+
+.upvote-pill:hover .upvote-triangle,
+.upvote-pill:focus-visible .upvote-triangle {
+  filter: drop-shadow(0 0 7px rgba(52, 211, 153, 0.72));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .upvote-pill:hover .upvote-triangle,
+  .upvote-pill:focus-visible .upvote-triangle {
+    transform: translateY(-1.5px) scale(1.08);
+  }
+
+  .upvote-triangle--burst {
+    animation: upvote-triangle-pop 460ms ease-out;
+    animation-timing-function: linear(0, 0.45 16%, 1.14 38%, 0.96 60%, 1.02 78%, 1);
+  }
+
+  .upvote-spark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    margin-top: -2px;
+    border-radius: 9999px;
+    background-color: #6EE7B7;
+    box-shadow: 0 0 6px rgba(52, 211, 153, 0.9);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .upvote-spark--1 {
+    animation: upvote-spark-tl 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .upvote-spark--2 {
+    animation: upvote-spark-tr 480ms cubic-bezier(0.16, 1, 0.3, 1) 40ms forwards;
+  }
+  .upvote-spark--3 {
+    animation: upvote-spark-top 460ms cubic-bezier(0.16, 1, 0.3, 1) 20ms forwards;
+  }
+  .upvote-spark--4 {
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    margin-top: -1.5px;
+    background-color: #A5D8FF;
+    animation: upvote-spark-side 500ms cubic-bezier(0.16, 1, 0.3, 1) 60ms forwards;
+  }
+
+  .upvote-ripple {
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(52, 211, 153, 0.8);
+    pointer-events: none;
+    opacity: 0;
+    animation: upvote-ripple-out 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@keyframes upvote-triangle-pop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  42% {
+    transform: translateY(-4px) scale(1.24);
+  }
+  72% {
+    transform: translateY(-0.5px) scale(0.96);
+  }
+  100% {
+    transform: translateY(-1.5px) scale(1.08);
+  }
+}
+
+@keyframes upvote-spark-tl {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-11px, -11px) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes upvote-spark-tr {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(11px, -11px) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes upvote-spark-top {
+  0% {
+    transform: translate(0, -2px) scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, -14px) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes upvote-spark-side {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-13px, -2px) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes upvote-ripple-out {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}

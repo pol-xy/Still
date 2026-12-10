@@ -5,6 +5,7 @@ export const GITHUB_REPO =
 
 export const SITE_LINKS = {
   repoUrl: `https://github.com/${GITHUB_REPO}`,
+  upvoteUrl: 'https://appbuildersph.com/apps/still',
   latestReleaseUrl: `https://github.com/${GITHUB_REPO}/releases/latest`,
   macosDmgUrl: `https://github.com/${GITHUB_REPO}/releases/latest/download/Still-macOS.dmg`,
   windowsExeUrl: `https://github.com/${GITHUB_REPO}/releases/latest/download/Still-Windows-x64.exe`,
