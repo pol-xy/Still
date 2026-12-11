@@ -374,9 +374,6 @@
                                     CornerRadius="11"
                                     Background="#A5D8FF"
                                     RenderTransformOrigin="0.5,0.5">
-                                <Border.RenderTransform>
-                                    <ScaleTransform x:Name="CtaScale" ScaleX="1" ScaleY="1" />
-                                </Border.RenderTransform>
                                 <StackPanel Orientation="Horizontal"
                                             HorizontalAlignment="Center"
                                             VerticalAlignment="Center">
@@ -396,8 +393,11 @@
                                     <Setter TargetName="CtaBorder" Property="Background" Value="#BAE2FF" />
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="CtaScale" Property="ScaleX" Value="0.97" />
-                                    <Setter TargetName="CtaScale" Property="ScaleY" Value="0.97" />
+                                    <Setter TargetName="CtaBorder" Property="RenderTransform">
+                                        <Setter.Value>
+                                            <ScaleTransform ScaleX="0.97" ScaleY="0.97" />
+                                        </Setter.Value>
+                                    </Setter>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter TargetName="CtaBorder" Property="Opacity" Value="0.38" />
@@ -474,9 +474,6 @@
                                     CornerRadius="11"
                                     Background="#A5D8FF"
                                     RenderTransformOrigin="0.5,0.5">
-                                <Border.RenderTransform>
-                                    <ScaleTransform x:Name="StopScale" ScaleX="1" ScaleY="1" />
-                                </Border.RenderTransform>
                                 <TextBlock Text="🔓  Stop Cleaning"
                                            Foreground="#0F2135"
                                            FontSize="14"
@@ -489,8 +486,11 @@
                                     <Setter TargetName="StopBorder" Property="Background" Value="#BAE2FF" />
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="StopScale" Property="ScaleX" Value="0.97" />
-                                    <Setter TargetName="StopScale" Property="ScaleY" Value="0.97" />
+                                    <Setter TargetName="StopBorder" Property="RenderTransform">
+                                        <Setter.Value>
+                                            <ScaleTransform ScaleX="0.97" ScaleY="0.97" />
+                                        </Setter.Value>
+                                    </Setter>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
