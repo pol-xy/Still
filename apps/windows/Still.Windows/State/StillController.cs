@@ -15,16 +15,27 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
     private readonly AwakeManager _awakeManager;
     private readonly OverlayWindowManager _overlayManager;
     private readonly EscapeHUDManager _escapeHudManager;
+    private readonly SoundService _soundService;
+    private readonly GlobalShortcutService _globalShortcutService;
     private readonly DispatcherTimer _countdownTimer;
+    private readonly DispatcherTimer _celebrationTimer;
     private readonly Stopwatch _sessionStopwatch = new();
 
     private LockConfig _config;
     private StartupDurationPreference _startupDurationPreference;
+    private bool _soundEnabled;
+    private bool _globalShortcutEnabled;
     private bool _isCleaning;
     private int _totalSessionSeconds = 60;
     private int _remainingSeconds;
+    private double _exactFractionRemaining;
     private double _escHoldProgress;
     private bool _isHoldingEsc;
+    private int _blockedInputCount;
+    private int _shieldPulseToken;
+    private bool _showingCompletionCelebration;
+    private int _lastCompletedBlockedCount;
+    private int _lastEscMilestone;
     private bool _showingInlineInfo;
     private string? _lastErrorMessage;
 
@@ -34,21 +45,43 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
     public StillController(JsonSettingsStore? settingsStore = null)
     {
         _settingsStore = settingsStore ?? new JsonSettingsStore();
-        (_config, _startupDurationPreference) = _settingsStore.Load();
+        LoadedAppSettings loaded = _settingsStore.LoadAll();
+        _config = loaded.Config;
+        _startupDurationPreference = loaded.StartupPreference;
+        _soundEnabled = loaded.SoundEnabled;
+        _globalShortcutEnabled = loaded.GlobalShortcutEnabled;
 
         _inputBlocker = new InputBlocker();
         _awakeManager = new AwakeManager();
         _overlayManager = new OverlayWindowManager();
         _escapeHudManager = new EscapeHUDManager();
+        _soundService = new SoundService();
+        _globalShortcutService = new GlobalShortcutService();
 
         _countdownTimer = new DispatcherTimer(DispatcherPriority.Normal)
         {
-            Interval = TimeSpan.FromMilliseconds(200)
+            Interval = TimeSpan.FromMilliseconds(50)
         };
         _countdownTimer.Tick += (_, _) => TickSession();
 
-        _inputBlocker.EmergencyUnlockTriggered += StopCleaning;
+        _celebrationTimer = new DispatcherTimer(DispatcherPriority.Normal)
+        {
+            Interval = TimeSpan.FromMilliseconds(1850)
+        };
+        _celebrationTimer.Tick += (_, _) => FinishCompletionCelebration();
+
+        _inputBlocker.EmergencyUnlockTriggered += () => StopCleaning(playManualFeedback: true);
         _inputBlocker.HoldProgressChanged += OnEscHoldProgressChanged;
+        _inputBlocker.BlockedInputRecorded += OnBlockedInputRecorded;
+
+        _globalShortcutService.Triggered += () =>
+        {
+            if (!_isCleaning && CanStartCleaning)
+            {
+                StartCleaning();
+            }
+        };
+        _globalShortcutService.SetEnabled(_globalShortcutEnabled);
     }
 
     public LockConfig Config
@@ -62,7 +95,7 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
             }
 
             _config = value;
-            _settingsStore.Save(_config, _startupDurationPreference);
+            PersistSettings();
             NotifyConfigComputedProperties();
         }
     }
@@ -78,7 +111,40 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
             }
 
             _startupDurationPreference = value;
-            _settingsStore.Save(_config, _startupDurationPreference);
+            PersistSettings();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool SoundEnabled
+    {
+        get => _soundEnabled;
+        set
+        {
+            if (_soundEnabled == value)
+            {
+                return;
+            }
+
+            _soundEnabled = value;
+            PersistSettings();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool GlobalShortcutEnabled
+    {
+        get => _globalShortcutEnabled;
+        set
+        {
+            if (_globalShortcutEnabled == value)
+            {
+                return;
+            }
+
+            _globalShortcutEnabled = value;
+            PersistSettings();
+            _globalShortcutService.SetEnabled(value);
             OnPropertyChanged();
         }
     }
@@ -97,6 +163,7 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
             OnPropertyChanged();
             OnPropertyChanged(nameof(CanStartCleaning));
             OnPropertyChanged(nameof(StatusBadgeText));
+            OnPropertyChanged(nameof(CountdownFractionRemaining));
             StateSummaryChanged?.Invoke();
         }
     }
@@ -131,8 +198,23 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
             OnPropertyChanged();
             OnPropertyChanged(nameof(TrayCountdownLabel));
             OnPropertyChanged(nameof(RingCountdownLabel));
-            OnPropertyChanged(nameof(CountdownFractionRemaining));
             StateSummaryChanged?.Invoke();
+        }
+    }
+
+    public double ExactFractionRemaining
+    {
+        get => _exactFractionRemaining;
+        private set
+        {
+            if (Math.Abs(_exactFractionRemaining - value) < 0.0005)
+            {
+                return;
+            }
+
+            _exactFractionRemaining = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(CountdownFractionRemaining));
         }
     }
 
@@ -162,6 +244,68 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
             }
 
             _isHoldingEsc = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public int BlockedInputCount
+    {
+        get => _blockedInputCount;
+        private set
+        {
+            if (_blockedInputCount == value)
+            {
+                return;
+            }
+
+            _blockedInputCount = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public int ShieldPulseToken
+    {
+        get => _shieldPulseToken;
+        private set
+        {
+            if (_shieldPulseToken == value)
+            {
+                return;
+            }
+
+            _shieldPulseToken = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool ShowingCompletionCelebration
+    {
+        get => _showingCompletionCelebration;
+        private set
+        {
+            if (_showingCompletionCelebration == value)
+            {
+                return;
+            }
+
+            _showingCompletionCelebration = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(StatusBadgeText));
+            StateSummaryChanged?.Invoke();
+        }
+    }
+
+    public int LastCompletedBlockedCount
+    {
+        get => _lastCompletedBlockedCount;
+        private set
+        {
+            if (_lastCompletedBlockedCount == value)
+            {
+                return;
+            }
+
+            _lastCompletedBlockedCount = value;
             OnPropertyChanged();
         }
     }
@@ -197,14 +341,24 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
     }
 
     public bool CanStartCleaning => !_isCleaning && _config.IsConfigurationValid;
-    public string StatusBadgeText => _isCleaning ? "Cleaning" : "Ready";
+    public string StatusBadgeText => _isCleaning ? "Cleaning" : (_showingCompletionCelebration ? "All Clean" : "Ready");
     public string TrayCountdownLabel => LockConfig.FormatTrayCountdown(_remainingSeconds);
     public string RingCountdownLabel => LockConfig.FormatClockCountdown(_remainingSeconds);
 
     public double CountdownFractionRemaining =>
-        _totalSessionSeconds > 0
-            ? Math.Clamp((double)_remainingSeconds / _totalSessionSeconds, 0.0, 1.0)
-            : 0.0;
+        _isCleaning ? Math.Clamp(_exactFractionRemaining, 0.0, 1.0) : 0.0;
+
+    public void PlayUiTick() =>
+        _soundService.Play(SoundCue.UiTick, _soundEnabled);
+
+    public void ToggleSound()
+    {
+        SoundEnabled = !_soundEnabled;
+        if (_soundEnabled)
+        {
+            PlayUiTick();
+        }
+    }
 
     public void ToggleKeyboard()
     {
@@ -214,6 +368,7 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
         }
 
         Config = _config with { LockKeyboard = !_config.LockKeyboard };
+        PlayUiTick();
     }
 
     public void ToggleTrackpad()
@@ -224,21 +379,23 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
         }
 
         Config = _config with { LockTrackpad = !_config.LockTrackpad };
+        PlayUiTick();
     }
 
     public void SetDimScreen(bool enabled)
     {
-        if (_isCleaning)
+        if (_isCleaning || _config.DimScreen == enabled)
         {
             return;
         }
 
         Config = _config with { DimScreen = enabled };
+        PlayUiTick();
     }
 
     public void SelectPreset(DurationPreset preset)
     {
-        if (_isCleaning)
+        if (_isCleaning || _config.SelectedPreset == preset)
         {
             return;
         }
@@ -250,6 +407,7 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
         }
 
         Config = updated;
+        PlayUiTick();
     }
 
     public void SetCustomValue(int value)
@@ -293,6 +451,7 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
             CustomUnit = newUnit,
             CustomValue = convertedValue
         };
+        PlayUiTick();
     }
 
     public void StartCleaning()
@@ -303,6 +462,9 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
         {
             return;
         }
+
+        _celebrationTimer.Stop();
+        ShowingCompletionCelebration = false;
 
         int duration = LockConfig.ClampDuration(_config.EffectiveDurationSeconds);
 
@@ -319,10 +481,15 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
         ShowingInlineInfo = false;
         TotalSessionSeconds = duration;
         RemainingSeconds = duration;
+        ExactFractionRemaining = 1.0;
         EscHoldProgress = 0.0;
         IsHoldingEsc = false;
+        BlockedInputCount = 0;
+        ShieldPulseToken = 0;
+        _lastEscMilestone = 0;
         IsCleaning = true;
 
+        _soundService.Play(SoundCue.LockStart, _soundEnabled);
         _sessionStopwatch.Restart();
         _awakeManager.BeginKeepingAwake();
         _overlayManager.Show(this);
@@ -330,20 +497,63 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
         _countdownTimer.Start();
     }
 
-    public void StopCleaning()
+    public void StopCleaning(bool playManualFeedback = false)
     {
+        bool wasCleaning = _isCleaning;
         _countdownTimer.Stop();
+        _celebrationTimer.Stop();
         _sessionStopwatch.Reset();
 
         _inputBlocker.Stop();
         _escapeHudManager.Hide();
-        _overlayManager.Hide();
+        ShowingCompletionCelebration = false;
+        _overlayManager.Hide(animated: wasCleaning);
         _awakeManager.EndKeepingAwake();
 
         IsCleaning = false;
         RemainingSeconds = 0;
+        ExactFractionRemaining = 0.0;
         EscHoldProgress = 0.0;
         IsHoldingEsc = false;
+        _lastEscMilestone = 0;
+
+        if (wasCleaning && playManualFeedback)
+        {
+            _soundService.Play(SoundCue.ManualUnlock, _soundEnabled);
+        }
+    }
+
+    private void CompleteCleaningNaturally()
+    {
+        _countdownTimer.Stop();
+        _sessionStopwatch.Reset();
+
+        int totalBlocked = _blockedInputCount;
+        _inputBlocker.Stop();
+        _escapeHudManager.Hide();
+        _awakeManager.EndKeepingAwake();
+
+        IsCleaning = false;
+        RemainingSeconds = 0;
+        ExactFractionRemaining = 0.0;
+        EscHoldProgress = 0.0;
+        IsHoldingEsc = false;
+        _lastEscMilestone = 0;
+        LastCompletedBlockedCount = totalBlocked;
+        ShowingCompletionCelebration = true;
+
+        _overlayManager.EnterPassThroughCelebrationMode();
+        _soundService.Play(SoundCue.CleanComplete, _soundEnabled);
+
+        _celebrationTimer.Stop();
+        _celebrationTimer.Start();
+    }
+
+    private void FinishCompletionCelebration()
+    {
+        _celebrationTimer.Stop();
+        ShowingCompletionCelebration = false;
+        _overlayManager.Hide(animated: true);
     }
 
     private void TickSession()
@@ -356,18 +566,58 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
         double remainingExact = _totalSessionSeconds - _sessionStopwatch.Elapsed.TotalSeconds;
         if (remainingExact <= 0.0)
         {
-            StopCleaning();
+            CompleteCleaningNaturally();
             return;
         }
 
-        RemainingSeconds = Math.Max(1, (int)Math.Ceiling(remainingExact));
+        if (_totalSessionSeconds > 0)
+        {
+            ExactFractionRemaining = Math.Clamp(remainingExact / _totalSessionSeconds, 0.0, 1.0);
+        }
+
+        int nextSeconds = Math.Max(1, (int)Math.Ceiling(remainingExact));
+        if (nextSeconds != _remainingSeconds)
+        {
+            RemainingSeconds = nextSeconds;
+            if (nextSeconds is >= 1 and <= 3 && _totalSessionSeconds > 3)
+            {
+                _soundService.Play(SoundCue.CountdownTick, _soundEnabled);
+            }
+        }
+    }
+
+    private void OnBlockedInputRecorded(int newCount)
+    {
+        if (!_isCleaning)
+        {
+            return;
+        }
+
+        BlockedInputCount = newCount;
+        ShieldPulseToken++;
     }
 
     private void OnEscHoldProgressChanged(double progress, bool isHolding)
     {
         EscHoldProgress = progress;
         IsHoldingEsc = isHolding;
+
+        if (!isHolding)
+        {
+            _lastEscMilestone = 0;
+            return;
+        }
+
+        int milestone = progress >= 0.67 ? 2 : (progress >= 0.34 ? 1 : 0);
+        if (milestone > _lastEscMilestone)
+        {
+            _lastEscMilestone = milestone;
+            _soundService.Play(milestone <= 1 ? SoundCue.EscStep1 : SoundCue.EscStep2, _soundEnabled);
+        }
     }
+
+    private void PersistSettings() =>
+        _settingsStore.Save(_config, _startupDurationPreference, _soundEnabled, _globalShortcutEnabled);
 
     private void NotifyConfigComputedProperties()
     {
@@ -380,7 +630,8 @@ public sealed class StillController : INotifyPropertyChanged, IDisposable
 
     public void Dispose()
     {
-        StopCleaning();
+        StopCleaning(playManualFeedback: false);
+        _globalShortcutService.Dispose();
         _inputBlocker.Dispose();
         _overlayManager.Dispose();
         _escapeHudManager.Dispose();

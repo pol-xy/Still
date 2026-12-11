@@ -61,10 +61,12 @@ final class InputBlocker {
     private var lockTrackpad: Bool = false
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
+    private var blockedCounter = BlockedInputCounter()
 
     var onEmergencyUnlock: (() -> Void)?
     var onHoldProgressChanged: ((Double, Bool) -> Void)?
     var onPermissionLost: (() -> Void)?
+    var onBlockedInput: ((Int) -> Void)?
 
     init(escHoldTracker: EscHoldTracker? = nil) {
         self.escHoldTracker = escHoldTracker ?? EscHoldTracker()
@@ -111,6 +113,7 @@ final class InputBlocker {
 
         self.lockKeyboard = lockKeyboard
         self.lockTrackpad = lockTrackpad
+        self.blockedCounter.reset()
         self.eventTap = tap
         self.runLoopSource = source
         self.isActive = true
@@ -121,6 +124,7 @@ final class InputBlocker {
 
     func stop() {
         escHoldTracker.reset(notify: true)
+        blockedCounter.reset()
 
         if let tap = eventTap {
             CGEvent.tapEnable(tap: tap, enable: false)
@@ -169,12 +173,26 @@ final class InputBlocker {
             }
         }
 
-        return EventMaskBuilder.shouldSwallowEvent(
+        let shouldSwallow = EventMaskBuilder.shouldSwallowEvent(
             typeRawValue: type.rawValue,
             keyCode: keyCode,
             isAutorepeat: isAutorepeat,
             lockKeyboard: lockKeyboard,
             lockTrackpad: lockTrackpad
         )
+
+        if shouldSwallow {
+            let uptime = ProcessInfo.processInfo.systemUptime
+            if blockedCounter.recordSwallowedEvent(
+                typeRawValue: type.rawValue,
+                keyCode: keyCode,
+                isAutorepeat: isAutorepeat,
+                uptime: uptime
+            ) {
+                onBlockedInput?(blockedCounter.count)
+            }
+        }
+
+        return shouldSwallow
     }
 }

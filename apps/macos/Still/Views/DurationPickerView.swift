@@ -2,7 +2,9 @@ import SwiftUI
 
 struct DurationPickerView: View {
     @Binding var config: LockConfig
+    var onFeedbackTick: (() -> Void)? = nil
     @Namespace private var pillNamespace
+    @State private var hoveredPreset: DurationPreset?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -28,29 +30,45 @@ struct DurationPickerView: View {
             HStack(spacing: 3) {
                 ForEach(DurationPreset.allCases) { preset in
                     let isSelected = (config.selectedPreset == preset)
+                    let isHovered = (hoveredPreset == preset)
                     Button {
+                        let changed = (config.selectedPreset != preset)
                         withAnimation(.spring(response: 0.25, dampingFraction: 0.84)) {
                             config.selectedPreset = preset
                             if preset == .custom && !config.isCustomDurationValid {
                                 config.clampCustomInput()
                             }
                         }
+                        if changed {
+                            onFeedbackTick?()
+                        }
                     } label: {
                         Text(preset.title)
                             .font(.system(size: 12, weight: isSelected ? .semibold : .medium))
-                            .foregroundStyle(isSelected ? .white : Color.white.opacity(0.68))
+                            .foregroundStyle(
+                                isSelected
+                                    ? .white
+                                    : Color.white.opacity(isHovered ? 0.92 : 0.68)
+                            )
                             .frame(maxWidth: .infinity)
                             .frame(height: 28)
                             .background {
                                 if isSelected {
                                     Capsule()
                                         .fill(StillPalette.segmentActive)
+                                        .shadow(color: StillPalette.segmentActive.opacity(0.35), radius: 6, y: 1)
                                         .matchedGeometryEffect(id: "durationPill", in: pillNamespace)
+                                } else if isHovered {
+                                    Capsule()
+                                        .fill(Color.white.opacity(0.05))
                                 }
                             }
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
+                    .onHover { hovering in
+                        hoveredPreset = hovering ? preset : (hoveredPreset == preset ? nil : hoveredPreset)
+                    }
                 }
             }
             .padding(3)
@@ -124,8 +142,12 @@ struct DurationPickerView: View {
                 ForEach(CustomUnit.allCases) { unit in
                     let active = (config.customUnit == unit)
                     Button {
+                        let changed = (config.customUnit != unit)
                         withAnimation(.easeInOut(duration: 0.16)) {
                             convertCustomUnit(to: unit)
+                        }
+                        if changed {
+                            onFeedbackTick?()
                         }
                     } label: {
                         Text(unit.rawValue)

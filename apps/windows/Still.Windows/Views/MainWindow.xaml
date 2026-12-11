@@ -55,36 +55,77 @@
                     </Border>
                 </StackPanel>
 
-                <Button x:Name="InfoButton"
-                        Grid.Column="1"
-                        Click="OnToggleInfoClick"
-                        Cursor="Hand"
-                        Width="28"
-                        Height="28"
-                        VerticalAlignment="Center"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        ToolTip="Cleaning tips &amp; hardware notes">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Width="24"
-                                    Height="24"
-                                    CornerRadius="12"
-                                    BorderBrush="#88FFFFFF"
-                                    BorderThickness="1.3"
-                                    Background="Transparent">
-                                <TextBlock x:Name="InfoGlyph"
-                                           Text="{TemplateBinding Content}"
-                                           Foreground="#B8FFFFFF"
-                                           FontSize="12"
-                                           FontWeight="SemiBold"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" />
-                            </Border>
-                        </ControlTemplate>
-                    </Button.Template>
-                    i
-                </Button>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="SoundButton"
+                            Click="OnToggleSoundClick"
+                            Cursor="Hand"
+                            Width="28"
+                            Height="28"
+                            Margin="0,0,4,0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip="Mute sound effects">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="SoundBtnBg"
+                                        Width="26"
+                                        Height="26"
+                                        CornerRadius="13"
+                                        Background="Transparent">
+                                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Path x:Name="SpeakerIconPath"
+                                              Data="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                                              Fill="{TemplateBinding Foreground}"
+                                              Stretch="Uniform"
+                                              Width="14"
+                                              Height="14" />
+                                    </Grid>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="SoundBtnBg" Property="Background" Value="#18FFFFFF" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button x:Name="InfoButton"
+                            Click="OnToggleInfoClick"
+                            Cursor="Hand"
+                            Width="28"
+                            Height="28"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip="Cleaning tips &amp; hardware notes">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="InfoBtnBg"
+                                        Width="24"
+                                        Height="24"
+                                        CornerRadius="12"
+                                        BorderBrush="#88FFFFFF"
+                                        BorderThickness="1.3"
+                                        Background="Transparent">
+                                    <TextBlock x:Name="InfoGlyph"
+                                               Text="{TemplateBinding Content}"
+                                               Foreground="#B8FFFFFF"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="InfoBtnBg" Property="Background" Value="#18FFFFFF" />
+                                        <Setter TargetName="InfoBtnBg" Property="BorderBrush" Value="#CCFFFFFF" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        i
+                    </Button>
+                </StackPanel>
             </Grid>
 
             <Border Height="1" Background="#15FFFFFF" Margin="0,14" />
@@ -105,6 +146,8 @@
                             CornerRadius="13"
                             Padding="13"
                             Cursor="Hand"
+                            MouseEnter="OnCardMouseEnter"
+                            MouseLeave="OnCardMouseLeave"
                             MouseLeftButtonUp="OnKeyboardCardClick">
                         <StackPanel>
                             <Border Width="24"
@@ -148,6 +191,8 @@
                             CornerRadius="13"
                             Padding="13"
                             Cursor="Hand"
+                            MouseEnter="OnCardMouseEnter"
+                            MouseLeave="OnCardMouseLeave"
                             MouseLeftButtonUp="OnTrackpadCardClick">
                         <StackPanel>
                             <Border Width="22"
@@ -327,7 +372,11 @@
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="CtaBorder"
                                     CornerRadius="11"
-                                    Background="#A5D8FF">
+                                    Background="#A5D8FF"
+                                    RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform x:Name="CtaScale" ScaleX="1" ScaleY="1" />
+                                </Border.RenderTransform>
                                 <StackPanel Orientation="Horizontal"
                                             HorizontalAlignment="Center"
                                             VerticalAlignment="Center">
@@ -343,6 +392,13 @@
                                 </StackPanel>
                             </Border>
                             <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="CtaBorder" Property="Background" Value="#BAE2FF" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="CtaScale" Property="ScaleX" Value="0.97" />
+                                    <Setter TargetName="CtaScale" Property="ScaleY" Value="0.97" />
+                                </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter TargetName="CtaBorder" Property="Opacity" Value="0.38" />
                                 </Trigger>
@@ -354,7 +410,18 @@
 
             <!-- State B: Active Cleaning -->
             <StackPanel x:Name="ActiveCleaningPanel" Visibility="Collapsed">
-                <Grid Width="112" Height="112" HorizontalAlignment="Center" Margin="0,4,0,14">
+                <Grid Width="112" Height="112" HorizontalAlignment="Center" Margin="0,4,0,12">
+                    <Ellipse x:Name="PopoverShieldPulseEllipse"
+                             Width="112"
+                             Height="112"
+                             Stroke="#A5D8FF"
+                             StrokeThickness="2"
+                             Opacity="0"
+                             RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform x:Name="PopoverShieldPulseScale" ScaleX="1" ScaleY="1" />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
                     <Ellipse Width="112" Height="112" Stroke="#18FFFFFF" StrokeThickness="7" />
                     <Path x:Name="PopoverCountdownArc"
                           Stroke="#A5D8FF"
@@ -375,6 +442,20 @@
                     </StackPanel>
                 </Grid>
 
+                <Border CornerRadius="10"
+                        Background="#0DFFFFFF"
+                        BorderBrush="#1AFFFFFF"
+                        BorderThickness="1"
+                        Padding="10,4"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,10">
+                    <TextBlock x:Name="PopoverBlockedInputText"
+                               Text="🛡 Shield active • wipe freely"
+                               Foreground="#BFFFFFFF"
+                               FontSize="11"
+                               FontWeight="Medium" />
+                </Border>
+
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,14">
                     <Border CornerRadius="10" Background="#243D89D1" BorderBrush="#5584CAFA" BorderThickness="1" Padding="9,4" Margin="0,0,6,0">
                         <TextBlock x:Name="ActiveKeyboardStatusText" Text="Keyboard Locked" Foreground="#A5D8FF" FontSize="10.5" FontWeight="SemiBold" />
@@ -389,7 +470,13 @@
                         Height="40">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
-                            <Border CornerRadius="11" Background="#A5D8FF">
+                            <Border x:Name="StopBorder"
+                                    CornerRadius="11"
+                                    Background="#A5D8FF"
+                                    RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform x:Name="StopScale" ScaleX="1" ScaleY="1" />
+                                </Border.RenderTransform>
                                 <TextBlock Text="🔓  Stop Cleaning"
                                            Foreground="#0F2135"
                                            FontSize="14"
@@ -397,9 +484,57 @@
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center" />
                             </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="StopBorder" Property="Background" Value="#BAE2FF" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="StopScale" Property="ScaleX" Value="0.97" />
+                                    <Setter TargetName="StopScale" Property="ScaleY" Value="0.97" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Button.Template>
                 </Button>
+            </StackPanel>
+
+            <!-- State D: All Clean Celebration -->
+            <StackPanel x:Name="CompletionCelebrationPanel" Visibility="Collapsed" Margin="0,12,0,12">
+                <Border Width="68"
+                        Height="68"
+                        CornerRadius="34"
+                        Background="#5B1C6B40"
+                        BorderBrush="#8C3DC775"
+                        BorderThickness="2.5"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,12">
+                    <TextBlock Text="✓"
+                               Foreground="#59E08C"
+                               FontSize="30"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+
+                <TextBlock Text="All Clean ✨"
+                           Foreground="White"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,8" />
+
+                <Border CornerRadius="11"
+                        Background="#12FFFFFF"
+                        BorderBrush="#593DC775"
+                        BorderThickness="1"
+                        Padding="11,5"
+                        HorizontalAlignment="Center">
+                    <TextBlock x:Name="CelebrationBlockedText"
+                               Text="Input unlocked &amp; ready"
+                               Foreground="#C8FFFFFF"
+                               FontSize="12"
+                               FontWeight="Medium" />
+                </Border>
             </StackPanel>
 
             <!-- State C: Inline Info -->
@@ -436,7 +571,7 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="Still v1.0.0 (Windows)"
+                <TextBlock Text="Still v1.2.0 (Windows)"
                            Foreground="#61FFFFFF"
                            FontSize="10.5"
                            HorizontalAlignment="Center"
@@ -467,7 +602,8 @@
                            MouseLeftButtonUp="OnQuitClick" />
             </Grid>
 
-            <TextBlock Text="Hold Esc for 3 seconds to emergency unlock"
+            <TextBlock x:Name="FooterHintText"
+                       Text="Hold Esc for 3 seconds to emergency unlock"
                        Foreground="#6BFFFFFF"
                        FontSize="11"
                        HorizontalAlignment="Center"

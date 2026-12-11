@@ -9,89 +9,175 @@
         Topmost="True"
         ShowInTaskbar="False"
         ShowActivated="False">
-    <Grid x:Name="RootBackdropGrid" Background="#ED000000">
+    <Grid x:Name="RootBackdropGrid" Background="#F7000000">
+        <!-- Active Countdown Center Card -->
         <Border x:Name="CenterCardBorder"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 CornerRadius="24"
                 Padding="0">
-        <StackPanel x:Name="PrimaryControlsPanel"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-            <Grid Width="156" Height="156" HorizontalAlignment="Center">
-                <Ellipse Width="156"
-                         Height="156"
-                         Stroke="#16FFFFFF"
-                         StrokeThickness="5" />
-                <Path x:Name="CountdownArcPath"
-                      Stroke="#9EA5D8FF"
-                      StrokeThickness="5"
-                      StrokeStartLineCap="Round"
-                      StrokeEndLineCap="Round" />
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock x:Name="CountdownText"
-                               Text="1:00"
-                               Foreground="#CCFFFFFF"
-                               FontFamily="Segoe UI Variable Display, Segoe UI"
-                               FontSize="34"
-                               FontWeight="SemiBold"
-                               HorizontalAlignment="Center" />
-                </StackPanel>
-            </Grid>
+            <StackPanel x:Name="PrimaryControlsPanel"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <Grid Width="156" Height="156" HorizontalAlignment="Center">
+                    <Ellipse x:Name="OverlayShieldPulseEllipse"
+                             Width="156"
+                             Height="156"
+                             Stroke="#A5D8FF"
+                             StrokeThickness="2"
+                             Opacity="0"
+                             RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform x:Name="OverlayShieldPulseScale" ScaleX="1" ScaleY="1" />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+                    <Ellipse Width="156"
+                             Height="156"
+                             Stroke="#16FFFFFF"
+                             StrokeThickness="5" />
+                    <Path x:Name="CountdownArcPath"
+                          Stroke="#ADA5D8FF"
+                          StrokeThickness="5"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round" />
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock x:Name="CountdownText"
+                                   Text="1:00"
+                                   Foreground="#D1FFFFFF"
+                                   FontFamily="Segoe UI Variable Display, Segoe UI"
+                                   FontSize="34"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
 
-            <TextBlock x:Name="EscPromptText"
-                       Text="Hold Esc for 3s to unlock"
-                       Foreground="#6BFFFFFF"
-                       FontFamily="Segoe UI Variable Text, Segoe UI"
-                       FontSize="13"
-                       FontWeight="Medium"
-                       HorizontalAlignment="Center"
-                       Margin="0,22,0,8" />
+                <Border x:Name="OverlayBlockedPillBorder"
+                        CornerRadius="12"
+                        Background="#0CFFFFFF"
+                        BorderBrush="#14FFFFFF"
+                        BorderThickness="1"
+                        Padding="12,5"
+                        HorizontalAlignment="Center"
+                        Margin="0,18,0,0">
+                    <TextBlock x:Name="OverlayBlockedText"
+                               Text="🛡 Input shield active"
+                               Foreground="#66FFFFFF"
+                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                               FontSize="12"
+                               FontWeight="Medium" />
+                </Border>
 
-            <Border Width="168"
-                    Height="5"
-                    CornerRadius="2.5"
-                    Background="#14FFFFFF"
-                    HorizontalAlignment="Center">
-                <Border x:Name="EscProgressFill"
-                        Width="0"
+                <TextBlock x:Name="EscPromptText"
+                           Text="Hold Esc for 3s to unlock"
+                           Foreground="#6BFFFFFF"
+                           FontFamily="Segoe UI Variable Text, Segoe UI"
+                           FontSize="13"
+                           FontWeight="Medium"
+                           HorizontalAlignment="Center"
+                           Margin="0,18,0,8" />
+
+                <Border Width="168"
                         Height="5"
                         CornerRadius="2.5"
-                        Background="#A5D8FF"
-                        HorizontalAlignment="Left" />
-            </Border>
+                        Background="#14FFFFFF"
+                        HorizontalAlignment="Center">
+                    <Border x:Name="EscProgressFill"
+                            Width="0"
+                            Height="5"
+                            CornerRadius="2.5"
+                            Background="#A5D8FF"
+                            HorizontalAlignment="Left" />
+                </Border>
 
-            <Button x:Name="StopCleaningButton"
-                    Content="Stop Cleaning"
-                    Click="OnStopCleaningClick"
-                    Cursor="Hand"
-                    Margin="0,22,0,0"
-                    Padding="18,9"
-                    HorizontalAlignment="Center"
-                    Foreground="#E0FFFFFF"
-                    Background="#1CFFFFFF"
-                    BorderBrush="#33FFFFFF"
-                    BorderThickness="1"
-                    FontSize="13"
-                    FontWeight="SemiBold">
-                <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="18"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                    </ControlTemplate>
-                </Button.Template>
-            </Button>
-        </StackPanel>
+                <Button x:Name="StopCleaningButton"
+                        Content="Stop Cleaning"
+                        Click="OnStopCleaningClick"
+                        Cursor="Hand"
+                        Margin="0,22,0,0"
+                        Padding="18,9"
+                        HorizontalAlignment="Center"
+                        Foreground="#E0FFFFFF"
+                        Background="#1CFFFFFF"
+                        BorderBrush="#33FFFFFF"
+                        BorderThickness="1"
+                        FontSize="13"
+                        FontWeight="SemiBold">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="OverlayStopBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="18"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="OverlayStopBorder" Property="Background" Value="#29FFFFFF" />
+                                    <Setter TargetName="OverlayStopBorder" Property="BorderBrush" Value="#4DFFFFFF" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Non-blocking All Clean Celebration Floating Card -->
+        <Border x:Name="OverlayCelebrationCard"
+                Visibility="Collapsed"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="268"
+                CornerRadius="24"
+                Background="#F0131B24"
+                BorderBrush="#2EFFFFFF"
+                BorderThickness="1"
+                Padding="28,24">
+            <StackPanel HorizontalAlignment="Center">
+                <Border Width="80"
+                        Height="80"
+                        CornerRadius="40"
+                        Background="#5B1C6B40"
+                        BorderBrush="#963DC775"
+                        BorderThickness="3"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,14">
+                    <TextBlock Text="✓"
+                               Foreground="#59E08C"
+                               FontSize="34"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+
+                <TextBlock Text="All Clean ✨"
+                           Foreground="White"
+                           FontFamily="Segoe UI Variable Display, Segoe UI"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,8" />
+
+                <Border CornerRadius="12"
+                        Background="#12FFFFFF"
+                        BorderBrush="#663DC775"
+                        BorderThickness="1"
+                        Padding="12,5"
+                        HorizontalAlignment="Center">
+                    <TextBlock x:Name="OverlayCelebrationBlockedText"
+                               Text="🛡 Input unlocked &amp; ready"
+                               Foreground="#CCFFFFFF"
+                               FontSize="12"
+                               FontWeight="Medium" />
+                </Border>
+            </StackPanel>
         </Border>
 
         <TextBlock x:Name="SecondaryCaption"
                    Text="Still Cleaning Mode • Hold Esc for 3s to unlock"
-                   Foreground="#47FFFFFF"
+                   Foreground="#45FFFFFF"
                    FontSize="12"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Bottom"

@@ -111,4 +111,74 @@ final class EventMaskBuilderTests: XCTestCase {
             )
         )
     }
+
+    func testBlockedInputCounterCountsKeysAndThrottlesPointerStreams() {
+        var counter = BlockedInputCounter(pointerCooldownSeconds: 0.35, modifierCooldownSeconds: 0.22)
+
+        // Distinct non-Esc key presses increment immediately; autorepeat and keyUp do not
+        XCTAssertTrue(
+            counter.recordSwallowedEvent(
+                typeRawValue: CGEventType.keyDown.rawValue,
+                keyCode: 0,
+                isAutorepeat: false,
+                uptime: 1.0
+            )
+        )
+        XCTAssertFalse(
+            counter.recordSwallowedEvent(
+                typeRawValue: CGEventType.keyDown.rawValue,
+                keyCode: 0,
+                isAutorepeat: true,
+                uptime: 1.05
+            )
+        )
+        XCTAssertFalse(
+            counter.recordSwallowedEvent(
+                typeRawValue: CGEventType.keyUp.rawValue,
+                keyCode: 0,
+                isAutorepeat: false,
+                uptime: 1.10
+            )
+        )
+        // Esc failsafe key should never inflate stray wipe counts
+        XCTAssertFalse(
+            counter.recordSwallowedEvent(
+                typeRawValue: CGEventType.keyDown.rawValue,
+                keyCode: EventMaskBuilder.escapeKeyCode,
+                isAutorepeat: false,
+                uptime: 1.15
+            )
+        )
+        XCTAssertEqual(counter.count, 1)
+
+        // High-frequency trackpad wipe events throttle within cooldown window
+        XCTAssertTrue(
+            counter.recordSwallowedEvent(
+                typeRawValue: CGEventType.mouseMoved.rawValue,
+                keyCode: nil,
+                isAutorepeat: false,
+                uptime: 2.0
+            )
+        )
+        XCTAssertFalse(
+            counter.recordSwallowedEvent(
+                typeRawValue: CGEventType.mouseMoved.rawValue,
+                keyCode: nil,
+                isAutorepeat: false,
+                uptime: 2.15
+            )
+        )
+        XCTAssertTrue(
+            counter.recordSwallowedEvent(
+                typeRawValue: CGEventType.mouseMoved.rawValue,
+                keyCode: nil,
+                isAutorepeat: false,
+                uptime: 2.40
+            )
+        )
+        XCTAssertEqual(counter.count, 3)
+
+        counter.reset()
+        XCTAssertEqual(counter.count, 0)
+    }
 }

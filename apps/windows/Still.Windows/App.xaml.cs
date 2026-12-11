@@ -57,12 +57,20 @@ public partial class App : Application
         _trayService = new TrayIconService();
 
         _trayService.TogglePopoverRequested += TogglePopover;
-        _trayService.StopCleaningRequested += () => _controller.StopCleaning();
+        _trayService.StartCleaningRequested += () =>
+        {
+            _popoverWindow?.Hide();
+            _controller.StartCleaning();
+        };
+        _trayService.StopCleaningRequested += () => _controller.StopCleaning(playManualFeedback: true);
         _trayService.OpenSettingsRequested += OpenSettingsWindow;
         _trayService.QuitRequested += QuitApplication;
 
         _controller.StateSummaryChanged += () =>
-            _trayService.UpdateState(_controller.IsCleaning, _controller.TrayCountdownLabel);
+            _trayService.UpdateState(
+                _controller.IsCleaning,
+                _controller.ShowingCompletionCelebration,
+                _controller.TrayCountdownLabel);
 
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
         SystemEvents.SessionSwitch += OnSessionSwitch;

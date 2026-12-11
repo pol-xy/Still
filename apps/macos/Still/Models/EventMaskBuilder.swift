@@ -124,3 +124,82 @@ struct EventMaskBuilder: Sendable {
         return false
     }
 }
+
+/// Counts meaningful blocked interactions while throttling high-frequency pointer/gesture streams.
+struct BlockedInputCounter: Sendable {
+    let pointerCooldownSeconds: TimeInterval
+    let modifierCooldownSeconds: TimeInterval
+
+    private(set) var count: Int = 0
+    private var lastPointerCountUptime: TimeInterval = -.greatestFiniteMagnitude
+    private var lastModifierCountUptime: TimeInterval = -.greatestFiniteMagnitude
+
+    init(
+        pointerCooldownSeconds: TimeInterval = 0.35,
+        modifierCooldownSeconds: TimeInterval = 0.22
+    ) {
+        self.pointerCooldownSeconds = max(0.05, pointerCooldownSeconds)
+        self.modifierCooldownSeconds = max(0.05, modifierCooldownSeconds)
+    }
+
+    mutating func reset() {
+        count = 0
+        lastPointerCountUptime = -.greatestFiniteMagnitude
+        lastModifierCountUptime = -.greatestFiniteMagnitude
+    }
+
+    /// Records a swallowed event and returns `true` when it represents a distinct user/cloth touch.
+    mutating func recordSwallowedEvent(
+        typeRawValue: UInt32,
+        keyCode: Int64?,
+        isAutorepeat: Bool,
+        uptime: TimeInterval
+    ) -> Bool {
+        if typeRawValue == CGEventType.keyDown.rawValue {
+            guard !isAutorepeat, keyCode != EventMaskBuilder.escapeKeyCode else {
+                return false
+            }
+            count += 1
+            return true
+        }
+
+        if typeRawValue == CGEventType.keyUp.rawValue {
+            return false
+        }
+
+        if typeRawValue == CGEventType.flagsChanged.rawValue
+            || typeRawValue == EventMaskBuilder.systemDefinedEventRawValue {
+            guard (uptime - lastModifierCountUptime) >= modifierCooldownSeconds else {
+                return false
+            }
+            lastModifierCountUptime = uptime
+            count += 1
+            return true
+        }
+
+        if typeRawValue == CGEventType.leftMouseDown.rawValue
+            || typeRawValue == CGEventType.rightMouseDown.rawValue
+            || typeRawValue == CGEventType.otherMouseDown.rawValue {
+            lastPointerCountUptime = uptime
+            count += 1
+            return true
+        }
+
+        if typeRawValue == CGEventType.leftMouseUp.rawValue
+            || typeRawValue == CGEventType.rightMouseUp.rawValue
+            || typeRawValue == CGEventType.otherMouseUp.rawValue {
+            return false
+        }
+
+        if EventMaskBuilder.isTrackpadOrPointerEvent(rawValue: typeRawValue) {
+            guard (uptime - lastPointerCountUptime) >= pointerCooldownSeconds else {
+                return false
+            }
+            lastPointerCountUptime = uptime
+            count += 1
+            return true
+        }
+
+        return false
+    }
+}

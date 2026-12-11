@@ -16,6 +16,9 @@
 		107F1C500FE972F041D487F1 /* AwakeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A19E44027D91E0D8681A186F /* AwakeManager.swift */; };
 		7DB28BE7EBE8DE3D5FCE97B6 /* OverlayWindowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D119F0B2B4040E52EDF65C3F /* OverlayWindowManager.swift */; };
 		4D547D7A4129DEF5F92AE6D4 /* EscapeHUDManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 409D6D35A5726DB659631E9F /* EscapeHUDManager.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* FeedbackService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60718293A4B5D /* FeedbackService.swift */; };
+		C1D2E3F4A5B60718293A4B5E /* GlobalShortcutManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C60718293A4B5F /* GlobalShortcutManager.swift */; };
+		E1F2A3B4C5D60718293A4B60 /* CompletionCelebrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A2B3C4D5E60718293A4B61 /* CompletionCelebrationView.swift */; };
 		FF11BEC6C5E09983CED8A1F3 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B35215DC81D669A78A8BBE52 /* SettingsStore.swift */; };
 		7081D3D3ACCBC9F26197A692 /* StillController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C850FE7CE98FF06CEA49DCEB /* StillController.swift */; };
 		17D336C4319A8A43E8CB83DE /* MenuBarPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4047D3A66AA1B56DDC373369 /* MenuBarPopoverView.swift */; };
@@ -53,6 +56,9 @@
 		A19E44027D91E0D8681A186F /* AwakeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwakeManager.swift; sourceTree = "<group>"; };
 		D119F0B2B4040E52EDF65C3F /* OverlayWindowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayWindowManager.swift; sourceTree = "<group>"; };
 		409D6D35A5726DB659631E9F /* EscapeHUDManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EscapeHUDManager.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5A60718293A4B5D /* FeedbackService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackService.swift; sourceTree = "<group>"; };
+		D1E2F3A4B5C60718293A4B5F /* GlobalShortcutManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalShortcutManager.swift; sourceTree = "<group>"; };
+		F1A2B3C4D5E60718293A4B61 /* CompletionCelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionCelebrationView.swift; sourceTree = "<group>"; };
 		B35215DC81D669A78A8BBE52 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		C850FE7CE98FF06CEA49DCEB /* StillController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StillController.swift; sourceTree = "<group>"; };
 		4047D3A66AA1B56DDC373369 /* MenuBarPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarPopoverView.swift; sourceTree = "<group>"; };
@@ -143,6 +149,8 @@
 				A19E44027D91E0D8681A186F /* AwakeManager.swift */,
 				D119F0B2B4040E52EDF65C3F /* OverlayWindowManager.swift */,
 				409D6D35A5726DB659631E9F /* EscapeHUDManager.swift */,
+				B1C2D3E4F5A60718293A4B5D /* FeedbackService.swift */,
+				D1E2F3A4B5C60718293A4B5F /* GlobalShortcutManager.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -168,6 +176,7 @@
 				5346EC84DE6FD4D6F572DF97 /* CleaningOverlayView.swift */,
 				F0F2079400CCBDF5AD658645 /* EscapeHUDView.swift */,
 				B3ABA00E5518967E3688C5F7 /* SettingsView.swift */,
+				F1A2B3C4D5E60718293A4B61 /* CompletionCelebrationView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -301,6 +310,9 @@
 				699D2541A2487BC194872737 /* CleaningOverlayView.swift in Sources */,
 				64976432E131C8E8D1DBCEF4 /* EscapeHUDView.swift in Sources */,
 				E68A633D424877F8BF3ECB04 /* SettingsView.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* FeedbackService.swift in Sources */,
+				C1D2E3F4A5B60718293A4B5E /* GlobalShortcutManager.swift in Sources */,
+				E1F2A3B4C5D60718293A4B60 /* CompletionCelebrationView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -450,7 +462,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Still/Info.plist;
@@ -458,7 +470,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stillapp.Still;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -473,7 +485,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Still/Info.plist;
@@ -481,7 +493,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stillapp.Still;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -494,10 +506,10 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stillapp.StillTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -511,10 +523,10 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stillapp.StillTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;

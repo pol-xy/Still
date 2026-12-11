@@ -109,5 +109,13 @@ final class LockConfigTests: XCTestCase {
         XCTAssertEqual(overridden.customValue, 90)
         XCTAssertEqual(overridden.lockKeyboard, true)
         XCTAssertEqual(overridden.lockTrackpad, false)
+
+        // Sound & global shortcut preferences default to true and persist changes
+        XCTAssertTrue(store.soundEnabled)
+        XCTAssertTrue(store.globalShortcutEnabled)
+        store.soundEnabled = false
+        store.globalShortcutEnabled = false
+        XCTAssertFalse(store.soundEnabled)
+        XCTAssertFalse(store.globalShortcutEnabled)
     }
 }

@@ -7,7 +7,15 @@ public sealed class PersistedSettingsDto
 {
     public LockConfig Config { get; set; } = new();
     public StartupDurationPreference StartupDurationPreference { get; set; } = StartupDurationPreference.RememberLastUsed;
+    public bool SoundEnabled { get; set; } = true;
+    public bool GlobalShortcutEnabled { get; set; } = true;
 }
+
+public readonly record struct LoadedAppSettings(
+    LockConfig Config,
+    StartupDurationPreference StartupPreference,
+    bool SoundEnabled,
+    bool GlobalShortcutEnabled);
 
 public sealed class JsonSettingsStore
 {
@@ -36,18 +44,32 @@ public sealed class JsonSettingsStore
 
     public (LockConfig Config, StartupDurationPreference StartupPreference) Load()
     {
+        LoadedAppSettings full = LoadAll();
+        return (full.Config, full.StartupPreference);
+    }
+
+    public LoadedAppSettings LoadAll()
+    {
         try
         {
             if (!File.Exists(_settingsFilePath))
             {
-                return (new LockConfig(), StartupDurationPreference.RememberLastUsed);
+                return new LoadedAppSettings(
+                    new LockConfig(),
+                    StartupDurationPreference.RememberLastUsed,
+                    SoundEnabled: true,
+                    GlobalShortcutEnabled: true);
             }
 
             string json = File.ReadAllText(_settingsFilePath);
             PersistedSettingsDto? dto = JsonSerializer.Deserialize<PersistedSettingsDto>(json, SerializerOptions);
             if (dto is null)
             {
-                return (new LockConfig(), StartupDurationPreference.RememberLastUsed);
+                return new LoadedAppSettings(
+                    new LockConfig(),
+                    StartupDurationPreference.RememberLastUsed,
+                    SoundEnabled: true,
+                    GlobalShortcutEnabled: true);
             }
 
             LockConfig config = dto.Config;
@@ -56,15 +78,27 @@ public sealed class JsonSettingsStore
                 config = config with { SelectedPreset = overridePreset };
             }
 
-            return (config, dto.StartupDurationPreference);
+            return new LoadedAppSettings(
+                config,
+                dto.StartupDurationPreference,
+                dto.SoundEnabled,
+                dto.GlobalShortcutEnabled);
         }
         catch
         {
-            return (new LockConfig(), StartupDurationPreference.RememberLastUsed);
+            return new LoadedAppSettings(
+                new LockConfig(),
+                StartupDurationPreference.RememberLastUsed,
+                SoundEnabled: true,
+                GlobalShortcutEnabled: true);
         }
     }
 
-    public void Save(LockConfig config, StartupDurationPreference startupPreference)
+    public void Save(
+        LockConfig config,
+        StartupDurationPreference startupPreference,
+        bool soundEnabled = true,
+        bool globalShortcutEnabled = true)
     {
         try
         {
@@ -77,7 +111,9 @@ public sealed class JsonSettingsStore
             PersistedSettingsDto dto = new()
             {
                 Config = config,
-                StartupDurationPreference = startupPreference
+                StartupDurationPreference = startupPreference,
+                SoundEnabled = soundEnabled,
+                GlobalShortcutEnabled = globalShortcutEnabled
             };
 
             string json = JsonSerializer.Serialize(dto, SerializerOptions);

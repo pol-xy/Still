@@ -27,6 +27,24 @@ struct SettingsView: View {
                 }
             }
 
+            Section("Sound & Shortcuts") {
+                Toggle("Sound Effects", isOn: Binding(
+                    get: { controller.soundEnabled },
+                    set: { newValue in
+                        controller.soundEnabled = newValue
+                        if newValue {
+                            controller.playUITick()
+                        }
+                    }
+                ))
+
+                Toggle("Global Quick-Lock Shortcut (\(GlobalShortcutManager.displayShortcut))", isOn: $controller.globalShortcutEnabled)
+
+                Text("Subtle glass tones play for countdowns and unlock completion. Force Touch trackpad haptics automatically follow your macOS Trackpad settings.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Accessibility Permission") {
                 HStack {
                     Label(
@@ -64,7 +82,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 430, height: 340)
+        .frame(width: 440, height: 430)
         .onAppear {
             _ = controller.permissionManager.refreshTrustStatus()
             refreshLoginItemStatus()

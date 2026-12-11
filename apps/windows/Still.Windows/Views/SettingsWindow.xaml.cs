@@ -30,6 +30,8 @@ public partial class SettingsWindow : Window
         };
 
         LaunchAtStartupCheckBox.IsChecked = StartupManager.IsEnabled();
+        SoundEffectsCheckBox.IsChecked = _controller.SoundEnabled;
+        GlobalShortcutCheckBox.IsChecked = _controller.GlobalShortcutEnabled;
 
         foreach (StartupDurationPreference pref in Enum.GetValues<StartupDurationPreference>())
         {
@@ -78,5 +80,30 @@ public partial class SettingsWindow : Window
         {
             _controller.StartupDurationPreference = item.Value;
         }
+    }
+
+    private void OnSoundEffectsChanged(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        bool enabled = SoundEffectsCheckBox.IsChecked == true;
+        _controller.SoundEnabled = enabled;
+        if (enabled)
+        {
+            _controller.PlayUiTick();
+        }
+    }
+
+    private void OnGlobalShortcutChanged(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        _controller.GlobalShortcutEnabled = GlobalShortcutCheckBox.IsChecked == true;
     }
 }

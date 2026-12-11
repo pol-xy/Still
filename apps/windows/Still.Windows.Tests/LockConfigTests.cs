@@ -83,11 +83,13 @@ public sealed class LockConfigTests
             Assert.Equal(saved, loaded);
             Assert.Equal(StartupDurationPreference.RememberLastUsed, pref);
 
-            store.Save(saved, StartupDurationPreference.TwoMinutes);
-            var (overridden, pref2) = store.Load();
-            Assert.Equal(DurationPreset.TwoMinutes, overridden.SelectedPreset);
-            Assert.Equal(90, overridden.CustomValue);
-            Assert.Equal(StartupDurationPreference.TwoMinutes, pref2);
+            store.Save(saved, StartupDurationPreference.TwoMinutes, soundEnabled: false, globalShortcutEnabled: false);
+            var full = store.LoadAll();
+            Assert.Equal(DurationPreset.TwoMinutes, full.Config.SelectedPreset);
+            Assert.Equal(90, full.Config.CustomValue);
+            Assert.Equal(StartupDurationPreference.TwoMinutes, full.StartupPreference);
+            Assert.False(full.SoundEnabled);
+            Assert.False(full.GlobalShortcutEnabled);
         }
         finally
         {

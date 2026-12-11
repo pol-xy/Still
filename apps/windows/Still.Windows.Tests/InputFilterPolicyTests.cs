@@ -28,4 +28,25 @@ public sealed class InputFilterPolicyTests
         Assert.False(InputFilterPolicy.ShouldSwallowKeyboardEvent(InputFilterPolicy.EscapeVirtualKey, isKeyDown: true, isAutorepeat: false, lockKeyboard: false, lockTrackpad: true));
         Assert.True(InputFilterPolicy.ShouldSwallowKeyboardEvent(InputFilterPolicy.EscapeVirtualKey, isKeyDown: true, isAutorepeat: true, lockKeyboard: false, lockTrackpad: true));
     }
+
+    [Fact]
+    public void BlockedInputCounter_DeduplicatesHeldKeysAndThrottlesMouseStream()
+    {
+        BlockedInputCounter counter = new(pointerCooldownSeconds: 0.35);
+
+        Assert.True(counter.RecordSwallowedKeyboard(0x41, isKeyDown: true));
+        Assert.False(counter.RecordSwallowedKeyboard(0x41, isKeyDown: true)); // held repeat ignored
+        Assert.False(counter.RecordSwallowedKeyboard(0x41, isKeyDown: false)); // key up clears held state
+        Assert.True(counter.RecordSwallowedKeyboard(0x41, isKeyDown: true)); // fresh press counts
+        Assert.False(counter.RecordSwallowedKeyboard(InputFilterPolicy.EscapeVirtualKey, isKeyDown: true)); // Esc excluded
+        Assert.Equal(2, counter.Count);
+
+        Assert.True(counter.RecordSwallowedMouse(InputFilterPolicy.WmMouseMove, 1.0));
+        Assert.False(counter.RecordSwallowedMouse(InputFilterPolicy.WmMouseMove, 1.15));
+        Assert.True(counter.RecordSwallowedMouse(InputFilterPolicy.WmMouseMove, 1.40));
+        Assert.Equal(4, counter.Count);
+
+        counter.Reset();
+        Assert.Equal(0, counter.Count);
+    }
 }

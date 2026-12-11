@@ -11,12 +11,38 @@ final class SettingsStore {
         static let customUnit = "still.customUnit"
         static let dimScreen = "still.dimScreen"
         static let startupDurationPreference = "still.startupDurationPreference"
+        static let soundEnabled = "still.soundEnabled"
+        static let globalShortcutEnabled = "still.globalShortcutEnabled"
     }
 
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+    }
+
+    var soundEnabled: Bool {
+        get {
+            guard defaults.object(forKey: Keys.soundEnabled) != nil else {
+                return true
+            }
+            return defaults.bool(forKey: Keys.soundEnabled)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.soundEnabled)
+        }
+    }
+
+    var globalShortcutEnabled: Bool {
+        get {
+            guard defaults.object(forKey: Keys.globalShortcutEnabled) != nil else {
+                return true
+            }
+            return defaults.bool(forKey: Keys.globalShortcutEnabled)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.globalShortcutEnabled)
+        }
     }
 
     var startupDurationPreference: StartupDurationPreference {

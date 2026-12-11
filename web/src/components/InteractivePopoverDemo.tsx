@@ -15,7 +15,12 @@ import {
   Sparkle,
   KeyReturn,
   FingerprintSimple,
+  SpeakerHigh,
+  SpeakerSlash,
+  ShieldCheck,
+  Check,
 } from '@phosphor-icons/react';
+import { playStillSound } from '../utils/stillAudio';
 
 type Preset = 30 | 60 | 120 | 180 | 'custom';
 type Unit = 'sec' | 'min';
@@ -25,6 +30,13 @@ function formatClock(totalSeconds: number): string {
   const mins = Math.floor(s / 60);
   const secs = s % 60;
   return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+function formatBlockedLabel(count: number, activeMode: boolean): string {
+  if (count <= 0) {
+    return activeMode ? 'Shield active • wipe freely' : 'Input unlocked & ready';
+  }
+  return count === 1 ? '1 stray input blocked' : `${count} stray inputs blocked`;
 }
 
 interface InteractivePopoverDemoProps {
@@ -38,14 +50,28 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
   const [customValue, setCustomValue] = useState(45);
   const [customUnit, setCustomUnit] = useState<Unit>('sec');
   const [dimScreen, setDimScreen] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   const [showingInfo, setShowingInfo] = useState(false);
   const [isCleaning, setIsCleaning] = useState(false);
   const [totalSeconds, setTotalSeconds] = useState(60);
   const [remainingSeconds, setRemainingSeconds] = useState(60);
+  const [exactFraction, setExactFraction] = useState(1);
+
+  const [blockedCount, setBlockedCount] = useState(0);
+  const [shieldPulseToken, setShieldPulseToken] = useState(0);
+  const [showingCelebration, setShowingCelebration] = useState(false);
+  const [lastCompletedBlockedCount, setLastCompletedBlockedCount] = useState(0);
 
   const [isHoldingEsc, setIsHoldingEsc] = useState(false);
   const [escProgress, setEscProgress] = useState(0);
+
+  const soundEnabledRef = useRef(soundEnabled);
+  soundEnabledRef.current = soundEnabled;
+  const blockedCountRef = useRef(0);
+  const lastPointerBlockedAtRef = useRef(0);
+  const lastEscMilestoneRef = useRef(0);
+  const celebrationTimeoutRef = useRef<number | null>(null);
 
   const escStartRef = useRef<number | null>(null);
   const escIntervalRef = useRef<number | null>(null);
@@ -65,26 +91,56 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
     onCleaningChange?.(isCleaning);
   }, [isCleaning, onCleaningChange]);
 
+  const clearCelebrationTimer = () => {
+    if (celebrationTimeoutRef.current !== null) {
+      window.clearTimeout(celebrationTimeoutRef.current);
+      celebrationTimeoutRef.current = null;
+    }
+  };
+
   const stopEscHold = () => {
     if (escIntervalRef.current !== null) {
       window.clearInterval(escIntervalRef.current);
       escIntervalRef.current = null;
     }
     escStartRef.current = null;
+    lastEscMilestoneRef.current = 0;
     setIsHoldingEsc(false);
     setEscProgress(0);
   };
 
-  const stopCleaning = () => {
+  const stopCleaningManual = () => {
+    clearCelebrationTimer();
     stopEscHold();
+    setShowingCelebration(false);
     setIsCleaning(false);
     setRemainingSeconds(0);
+    setExactFraction(0);
+    playStillSound('manualUnlock', soundEnabledRef.current);
+  };
+
+  const completeCleaningNaturally = () => {
+    stopEscHold();
+    const finalBlocked = blockedCountRef.current;
+    setIsCleaning(false);
+    setRemainingSeconds(0);
+    setExactFraction(0);
+    setLastCompletedBlockedCount(finalBlocked);
+    setShowingCelebration(true);
+    playStillSound('cleanComplete', soundEnabledRef.current);
+
+    clearCelebrationTimer();
+    celebrationTimeoutRef.current = window.setTimeout(() => {
+      setShowingCelebration(false);
+      celebrationTimeoutRef.current = null;
+    }, 1850);
   };
 
   const beginEscHold = () => {
     if (!isCleaning || escStartRef.current !== null) return;
     const startedAt = performance.now();
     escStartRef.current = startedAt;
+    lastEscMilestoneRef.current = 0;
     setIsHoldingEsc(true);
     setEscProgress(0);
 
@@ -93,43 +149,90 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
       const elapsed = (performance.now() - escStartRef.current) / 1000;
       const ratio = Math.min(1, elapsed / 3.0);
       setEscProgress(ratio);
+
+      const milestone = ratio >= 0.67 ? 2 : ratio >= 0.34 ? 1 : 0;
+      if (milestone > lastEscMilestoneRef.current) {
+        lastEscMilestoneRef.current = milestone;
+        playStillSound(milestone <= 1 ? 'escStep1' : 'escStep2', soundEnabledRef.current);
+      }
+
       if (elapsed >= 3.0) {
-        stopCleaning();
+        stopCleaningManual();
       }
     }, 40);
   };
 
   const startCleaning = () => {
     if (!canStart) return;
+    clearCelebrationTimer();
+    setShowingCelebration(false);
     setShowingInfo(false);
+    blockedCountRef.current = 0;
+    setBlockedCount(0);
+    setShieldPulseToken(0);
     setTotalSeconds(effectiveSeconds);
     setRemainingSeconds(effectiveSeconds);
+    setExactFraction(1);
     setIsCleaning(true);
+    playStillSound('lockStart', soundEnabledRef.current);
   };
 
+  // Continuous 50ms session ticker + 3-2-1 countdown chimes
   useEffect(() => {
     if (!isCleaning) return;
-    const id = window.setInterval(() => {
-      setRemainingSeconds((prev) => {
-        if (prev <= 1) {
-          stopEscHold();
-          setIsCleaning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [isCleaning]);
+    const sessionDuration = totalSeconds;
+    const endAt = performance.now() + sessionDuration * 1000;
+    let lastWholeSecond = sessionDuration;
 
+    const id = window.setInterval(() => {
+      const remainingMs = endAt - performance.now();
+      if (remainingMs <= 0) {
+        window.clearInterval(id);
+        completeCleaningNaturally();
+        return;
+      }
+
+      const remainingExactSec = remainingMs / 1000;
+      setExactFraction(
+        sessionDuration > 0 ? Math.max(0, Math.min(1, remainingExactSec / sessionDuration)) : 0,
+      );
+
+      const nextWhole = Math.max(1, Math.ceil(remainingExactSec));
+      if (nextWhole !== lastWholeSecond) {
+        lastWholeSecond = nextWhole;
+        setRemainingSeconds(nextWhole);
+        if (nextWhole >= 1 && nextWhole <= 3 && sessionDuration > 3) {
+          playStillSound('countdownTick', soundEnabledRef.current);
+        }
+      }
+    }, 50);
+
+    return () => window.clearInterval(id);
+  }, [isCleaning, totalSeconds]);
+
+  // Simulated input interception & Esc failsafe during Cleaning Mode
   useEffect(() => {
     if (!isCleaning) return;
+
+    const recordBlocked = () => {
+      blockedCountRef.current += 1;
+      setBlockedCount(blockedCountRef.current);
+      setShieldPulseToken((t) => t + 1);
+    };
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         if (!e.repeat) {
           beginEscHold();
+        }
+        return;
+      }
+
+      if (lockKeyboard) {
+        e.preventDefault();
+        if (!e.repeat) {
+          recordBlocked();
         }
       }
     };
@@ -141,16 +244,39 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
       }
     };
 
+    const onPointerMove = () => {
+      if (!lockTrackpad) return;
+      const now = performance.now();
+      if (now - lastPointerBlockedAtRef.current >= 350) {
+        lastPointerBlockedAtRef.current = now;
+        recordBlocked();
+      }
+    };
+
+    const onPointerDown = (e: globalThis.PointerEvent) => {
+      if (!lockTrackpad) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-still-allow-stop]')) return;
+      lastPointerBlockedAtRef.current = performance.now();
+      recordBlocked();
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
     };
-  }, [isCleaning]);
+  }, [isCleaning, lockKeyboard, lockTrackpad]);
 
   useEffect(() => {
     return () => {
+      clearCelebrationTimer();
       if (escIntervalRef.current !== null) {
         window.clearInterval(escIntervalRef.current);
       }
@@ -208,6 +334,7 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
 
   const switchUnit = (nextUnit: Unit) => {
     if (nextUnit === customUnit) return;
+    playStillSound('uiTick', soundEnabled);
     const clampedTotal = Math.min(900, Math.max(5, rawCustomSeconds || 30));
     setCustomUnit(nextUnit);
     if (nextUnit === 'sec') {
@@ -217,10 +344,23 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
     }
   };
 
-  const fractionRemaining =
-    totalSeconds > 0 ? Math.max(0, Math.min(1, remainingSeconds / totalSeconds)) : 0;
+  const toggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    if (next) {
+      playStillSound('uiTick', true);
+    }
+  };
+
+  const fractionRemaining = isCleaning ? exactFraction : 0;
   const popoverCircumference = 2 * Math.PI * 48;
   const overlayCircumference = 2 * Math.PI * 70;
+
+  const statusLabel = isCleaning
+    ? 'Cleaning'
+    : showingCelebration
+      ? 'All Clean'
+      : 'Ready';
 
   return (
     <>
@@ -232,7 +372,7 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
               Still
             </h3>
             <div
-              className={`mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold ${
+              className={`mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold transition-colors ${
                 isCleaning
                   ? 'border-[#84CAFA]/45 bg-[#3D8AD1]/30 text-[#A3DBFF]'
                   : 'border-[#3DC775]/35 bg-[#1C6B40]/35 text-[#59E08C]'
@@ -240,22 +380,44 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  isCleaning ? 'bg-[#A3DBFF]' : 'bg-[#59E08C]'
+                  isCleaning ? 'animate-pulse bg-[#A3DBFF]' : 'bg-[#59E08C]'
                 }`}
               />
-              <span>{isCleaning ? 'Cleaning' : 'Ready'}</span>
+              <span>{statusLabel}</span>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowingInfo((v) => !v)}
-            title={showingInfo ? 'Back' : 'Cleaning tips & hardware notes'}
-            aria-label={showingInfo ? 'Close info' : 'About Still'}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-300/75 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            {showingInfo ? <X size={16} weight="bold" /> : <Info size={19} />}
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleSound}
+              title={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+              aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+              aria-pressed={soundEnabled}
+              className={`flex h-7 w-7 items-center justify-center rounded-full transition-all hover:bg-white/10 active:scale-90 ${
+                soundEnabled ? 'text-slate-300/80 hover:text-white' : 'text-slate-400/45 hover:text-slate-200'
+              }`}
+            >
+              {soundEnabled ? (
+                <SpeakerHigh size={16} weight="fill" />
+              ) : (
+                <SpeakerSlash size={16} weight="regular" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playStillSound('uiTick', soundEnabled);
+                setShowingInfo((v) => !v);
+              }}
+              title={showingInfo ? 'Back' : 'Cleaning tips & hardware notes'}
+              aria-label={showingInfo ? 'Close info' : 'About Still'}
+              className="flex h-7 w-7 items-center justify-center rounded-full text-slate-300/75 transition-all hover:bg-white/10 hover:text-white active:scale-90"
+            >
+              {showingInfo ? <X size={16} weight="bold" /> : <Info size={19} />}
+            </button>
+          </div>
         </div>
 
         <div className="mb-3.5 h-px bg-white/[0.08]" />
@@ -264,7 +426,10 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
           <div className="space-y-2.5">
             <button
               type="button"
-              onClick={() => setShowingInfo(false)}
+              onClick={() => {
+                playStillSound('uiTick', soundEnabled);
+                setShowingInfo(false);
+              }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#A5D8FF] hover:underline"
             >
               <CaretLeft size={12} weight="bold" />
@@ -306,12 +471,23 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
                 </div>
               </div>
             </div>
+
+            <div className="pt-0.5 text-center text-[10.5px] font-medium text-white/38">
+              Still v1.2.0
+            </div>
           </div>
         ) : isCleaning ? (
           /* Active Cleaning Pause Timer View inside the Popover */
-          <div className="flex flex-col items-center space-y-4 py-1">
+          <div className="flex flex-col items-center space-y-3.5 py-1">
             <div className="relative flex h-28 w-28 items-center justify-center">
-              <svg className="h-28 w-28 -rotate-90" viewBox="0 0 112 112">
+              {shieldPulseToken > 0 && (
+                <span
+                  key={`pop-pulse-${shieldPulseToken}`}
+                  aria-hidden="true"
+                  className="still-shield-pulse pointer-events-none absolute inset-0 rounded-full border-2 border-[#A5D8FF]"
+                />
+              )}
+              <svg className="h-28 w-28 -rotate-90 drop-shadow-[0_0_8px_rgba(165,216,255,0.28)]" viewBox="0 0 112 112">
                 <circle
                   cx="56"
                   cy="56"
@@ -338,6 +514,11 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
                 </span>
                 <span className="text-[10.5px] font-medium text-white/50">Remaining</span>
               </div>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[11px] font-medium text-white/75 tabular-nums">
+              <ShieldCheck size={12} weight="fill" className="text-[#A5D8FF]" />
+              <span>{formatBlockedLabel(blockedCount, true)}</span>
             </div>
 
             <div className="flex flex-wrap justify-center gap-2">
@@ -380,12 +561,28 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
 
             <button
               type="button"
-              onClick={stopCleaning}
-              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[11px] bg-[#A5D8FF] text-sm font-semibold text-[#0F2135] transition-all hover:bg-[#8CC8FF] active:scale-[0.98]"
+              data-still-allow-stop="true"
+              onClick={stopCleaningManual}
+              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[11px] bg-[#A5D8FF] text-sm font-semibold text-[#0F2135] shadow-[0_4px_16px_rgba(165,216,255,0.22)] transition-all hover:bg-[#BAE1FF] active:scale-[0.97]"
             >
               <LockSimpleOpen size={14} weight="bold" />
               <span>Stop Cleaning</span>
             </button>
+          </div>
+        ) : showingCelebration ? (
+          /* Brief ~1.8s All Clean Celebration State */
+          <div className="still-clean-pop flex flex-col items-center space-y-3.5 py-5">
+            <div className="relative flex h-17 w-17 items-center justify-center rounded-full border-2 border-[#3DC775]/55 bg-[#1C6B40]/40 shadow-[0_0_28px_rgba(52,211,153,0.22)]">
+              <Check size={30} weight="bold" className="text-[#59E08C]" />
+            </div>
+            <div className="flex items-center gap-1.5 text-[18px] font-bold tracking-tight text-white">
+              <span>All Clean</span>
+              <Sparkle size={16} weight="fill" className="text-[#59E08C]" />
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3DC775]/35 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/80 tabular-nums">
+              <ShieldCheck size={13} weight="fill" className="text-[#59E08C]" />
+              <span>{formatBlockedLabel(lastCompletedBlockedCount, false)}</span>
+            </div>
           </div>
         ) : (
           <>
@@ -393,9 +590,12 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
             <div className="mb-3.5 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
-                onClick={() => setLockKeyboard((v) => !v)}
+                onClick={() => {
+                  playStillSound('uiTick', soundEnabled);
+                  setLockKeyboard((v) => !v);
+                }}
                 aria-pressed={lockKeyboard}
-                className={`bento-tile flex flex-col items-start rounded-[13px] p-3.5 text-left ${
+                className={`bento-tile flex flex-col items-start rounded-[13px] p-3.5 text-left active:scale-[0.97] ${
                   lockKeyboard ? 'active' : ''
                 }`}
               >
@@ -415,9 +615,12 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
 
               <button
                 type="button"
-                onClick={() => setLockTrackpad((v) => !v)}
+                onClick={() => {
+                  playStillSound('uiTick', soundEnabled);
+                  setLockTrackpad((v) => !v);
+                }}
                 aria-pressed={lockTrackpad}
-                className={`bento-tile flex flex-col items-start rounded-[13px] p-3.5 text-left ${
+                className={`bento-tile flex flex-col items-start rounded-[13px] p-3.5 text-left active:scale-[0.97] ${
                   lockTrackpad ? 'active' : ''
                 }`}
               >
@@ -468,11 +671,16 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
                     <button
                       key={item.label}
                       type="button"
-                      onClick={() => setPreset(item.val)}
+                      onClick={() => {
+                        if (preset !== item.val) {
+                          playStillSound('uiTick', soundEnabled);
+                          setPreset(item.val);
+                        }
+                      }}
                       className={`duration-btn h-7 rounded-full text-[12px] transition-all ${
                         active
-                          ? 'bg-[#75ABDB] font-semibold text-white shadow-none'
-                          : 'font-medium text-white/68 hover:text-white'
+                          ? 'bg-[#75ABDB] font-semibold text-white shadow-[0_2px_8px_rgba(117,171,219,0.35)]'
+                          : 'font-medium text-white/68 hover:bg-white/[0.05] hover:text-white'
                       }`}
                     >
                       {item.label}
@@ -577,7 +785,10 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
                 role="switch"
                 aria-checked={dimScreen}
                 aria-label="Dim Screen for Cleaning"
-                onClick={() => setDimScreen((v) => !v)}
+                onClick={() => {
+                  playStillSound('uiTick', soundEnabled);
+                  setDimScreen((v) => !v);
+                }}
                 className={`mac-switch ${dimScreen ? 'on' : ''}`}
               />
             </div>
@@ -587,7 +798,7 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
               type="button"
               disabled={!canStart}
               onClick={startCleaning}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-[11px] bg-[#A5D8FF] text-[14px] font-semibold text-[#0F2135] transition-all hover:bg-[#BAE1FF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-38"
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-[11px] bg-[#A5D8FF] text-[14px] font-semibold text-[#0F2135] shadow-[0_4px_18px_rgba(165,216,255,0.22)] transition-all hover:bg-[#BAE1FF] hover:shadow-[0_6px_22px_rgba(165,216,255,0.34)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-38 disabled:shadow-none"
             >
               <LockSimple size={14} weight="fill" />
               <span>Start Cleaning</span>
@@ -598,101 +809,152 @@ export function InteractivePopoverDemo({ onCleaningChange }: InteractivePopoverD
         {/* Footer */}
         <div className="my-3.5 h-px bg-white/[0.08]" />
         <div className="mb-2.5 flex items-center justify-between text-[12.5px] text-white/68">
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1.5 transition-colors hover:text-white/95">
             <GearSix size={13} />
             <span>Settings...</span>
           </span>
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1.5 transition-colors hover:text-white/95">
             <Power size={13} />
             <span>Quit Still</span>
           </span>
         </div>
         <p className="text-center text-[11px] text-white/42">
-          Hold Esc for 3 seconds to emergency unlock
+          Hold Esc 3s to unlock • ⌃⌥⌘L quick lock
         </p>
       </div>
 
-      {/* Simulated 93% Dark Dim Screen Overlay (portaled to body so transform ancestors never trap fixed positioning) */}
-      {isCleaning &&
+      {/* Simulated Deep Obsidian Cleaning Overlay + Non-blocking All Clean Celebration */}
+      {(isCleaning || showingCelebration) &&
         dimScreen &&
         createPortal(
           <div
-            role="dialog"
-            aria-modal="true"
+            role={isCleaning ? 'dialog' : 'status'}
+            aria-modal={isCleaning ? 'true' : undefined}
             aria-label="Simulated Cleaning Mode Overlay"
-            className="fixed inset-0 z-50 flex items-center justify-center p-6"
+            className={`fixed inset-0 z-50 flex items-center justify-center p-6 transition-opacity duration-300 ${
+              showingCelebration ? 'pointer-events-none' : ''
+            }`}
           >
-            <div className="absolute inset-0 bg-[#020408]/93 backdrop-blur-md" />
+            <div
+              className={`absolute inset-0 bg-[#010204] transition-opacity duration-300 ${
+                isCleaning ? 'opacity-97 backdrop-blur-md' : 'opacity-0'
+              }`}
+            />
 
-            <div className="relative z-10 flex max-w-sm flex-col items-center text-center">
-              <div className="relative mb-6 flex h-40 w-40 items-center justify-center">
-                <svg className="h-full w-full -rotate-90" viewBox="0 0 160 160">
-                  <circle
-                    cx="80"
-                    cy="80"
-                    r="70"
-                    stroke="rgba(255,255,255,0.08)"
-                    strokeWidth="5"
-                    fill="none"
+            {showingCelebration ? (
+              <div className="still-popover still-clean-pop relative z-10 flex w-[268px] flex-col items-center rounded-3xl border border-white/14 px-8 py-6 text-center">
+                <div className="mb-3.5 flex h-20 w-20 items-center justify-center rounded-full border-[3px] border-[#3DC775]/60 bg-[#1C6B40]/40 shadow-[0_0_32px_rgba(52,211,153,0.25)]">
+                  <Check size={34} weight="bold" className="text-[#59E08C]" />
+                </div>
+                <div className="mb-2 flex items-center gap-1.5 text-[22px] font-bold tracking-tight text-white">
+                  <span>All Clean</span>
+                  <Sparkle size={17} weight="fill" className="text-[#59E08C]" />
+                </div>
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3DC775]/40 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/80 tabular-nums">
+                  <ShieldCheck size={13} weight="fill" className="text-[#59E08C]" />
+                  <span>{formatBlockedLabel(lastCompletedBlockedCount, false)}</span>
+                </div>
+              </div>
+            ) : (
+              <div className="relative z-10 flex max-w-sm flex-col items-center text-center">
+                <div className="relative mb-5 flex h-40 w-40 items-center justify-center">
+                  {shieldPulseToken > 0 && (
+                    <span
+                      key={`ov-pulse-${shieldPulseToken}`}
+                      aria-hidden="true"
+                      className="still-shield-pulse pointer-events-none absolute inset-0 rounded-full border-2 border-[#A5D8FF]"
+                    />
+                  )}
+                  <svg className="h-full w-full -rotate-90" viewBox="0 0 160 160">
+                    <circle
+                      cx="80"
+                      cy="80"
+                      r="70"
+                      stroke="rgba(255,255,255,0.08)"
+                      strokeWidth="5"
+                      fill="none"
+                    />
+                    <circle
+                      cx="80"
+                      cy="80"
+                      r="70"
+                      stroke="rgba(165,216,255,0.68)"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      fill="none"
+                      strokeDasharray={overlayCircumference}
+                      strokeDashoffset={overlayCircumference * (1 - fractionRemaining)}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+                    <img
+                      src="/still-menubar-icon.svg"
+                      alt=""
+                      width={18}
+                      height={18}
+                      className="h-4.5 w-4.5 opacity-55 brightness-0 invert"
+                    />
+                    <span className="tabular-nums text-[34px] font-semibold tracking-tight text-white/85">
+                      {formatClock(remainingSeconds)}
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  className={`mb-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium tabular-nums transition-colors ${
+                    blockedCount > 0
+                      ? 'border-[#A5D8FF]/25 bg-white/[0.05] text-white/70'
+                      : 'border-white/[0.07] bg-white/[0.04] text-white/38'
+                  }`}
+                >
+                  <ShieldCheck
+                    size={13}
+                    weight="fill"
+                    className={blockedCount > 0 ? 'text-[#A5D8FF]/85' : 'text-white/38'}
                   />
-                  <circle
-                    cx="80"
-                    cy="80"
-                    r="70"
-                    stroke="rgba(165,216,255,0.68)"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    fill="none"
-                    strokeDasharray={overlayCircumference}
-                    strokeDashoffset={overlayCircumference * (1 - fractionRemaining)}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                  <img
-                    src="/still-menubar-icon.svg"
-                    alt=""
-                    width={18}
-                    height={18}
-                    className="h-4.5 w-4.5 opacity-55 brightness-0 invert"
-                  />
-                  <span className="tabular-nums text-[34px] font-semibold tracking-tight text-white/85">
-                    {formatClock(remainingSeconds)}
+                  <span>
+                    {blockedCount === 0
+                      ? 'Input shield active'
+                      : blockedCount === 1
+                        ? '1 input blocked'
+                        : `${blockedCount} inputs blocked`}
                   </span>
                 </div>
-              </div>
 
-              <p
-                className={`mb-2.5 text-[13px] font-medium ${
-                  isHoldingEsc ? 'text-[#A5D8FF]' : 'text-white/45'
-                }`}
-              >
-                {isHoldingEsc
-                  ? 'Keep holding Esc to unlock...'
-                  : 'Hold Esc for 3s to unlock'}
-              </p>
+                <p
+                  className={`mb-2.5 text-[13px] font-medium ${
+                    isHoldingEsc ? 'text-[#A5D8FF]' : 'text-white/45'
+                  }`}
+                >
+                  {isHoldingEsc
+                    ? 'Keep holding Esc to unlock...'
+                    : 'Hold Esc for 3s to unlock'}
+                </p>
 
-              <div className="mb-6 h-[5px] w-42 overflow-hidden rounded-full bg-white/[0.08]">
-                <div
-                  className="h-full rounded-full bg-[#A5D8FF]"
-                  style={{
-                    width: isHoldingEsc ? `${Math.max(8, escProgress * 100)}%` : '0%',
-                  }}
-                />
-              </div>
-
-              {!lockTrackpad && (
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={stopCleaning}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/11 px-5 py-2 text-xs font-semibold text-white/90 transition-all hover:bg-white/20"
-                  >
-                    <LockSimpleOpen size={13} weight="bold" />
-                    <span>Stop Cleaning</span>
-                  </button>
+                <div className="mb-6 h-[5px] w-42 overflow-hidden rounded-full bg-white/[0.08]">
+                  <div
+                    className="h-full rounded-full bg-[#A5D8FF]"
+                    style={{
+                      width: isHoldingEsc ? `${Math.max(8, escProgress * 100)}%` : '0%',
+                    }}
+                  />
                 </div>
-              )}
-            </div>
+
+                {!lockTrackpad && (
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
+                    <button
+                      type="button"
+                      data-still-allow-stop="true"
+                      onClick={stopCleaningManual}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/11 px-5 py-2 text-xs font-semibold text-white/90 transition-all hover:border-white/30 hover:bg-white/20 active:scale-96"
+                    >
+                      <LockSimpleOpen size={13} weight="bold" />
+                      <span>Stop Cleaning</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>,
           document.body,
         )}

@@ -10,6 +10,7 @@ public partial class OverlayWindow : Window
 {
     private readonly StillController _controller;
     private readonly bool _isPrimaryDisplay;
+    private int _lastSeenPulseToken;
 
     public OverlayWindow(StillController controller, bool isPrimaryDisplay)
     {
@@ -26,17 +27,49 @@ public partial class OverlayWindow : Window
         RefreshOverlayState();
     }
 
-    private void OnControllerPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
+    private void OnControllerPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_isPrimaryDisplay && e.PropertyName == nameof(StillController.ShieldPulseToken))
+        {
+            if (_controller.ShieldPulseToken > 0 && _controller.ShieldPulseToken != _lastSeenPulseToken)
+            {
+                _lastSeenPulseToken = _controller.ShieldPulseToken;
+                MainWindow.TriggerShieldPulse(OverlayShieldPulseEllipse, OverlayShieldPulseScale);
+            }
+        }
+
         RefreshOverlayState();
+    }
 
     private void RefreshOverlayState()
     {
-        bool dimScreen = _controller.Config.DimScreen;
-        RootBackdropGrid.Background = dimScreen
-            ? new SolidColorBrush(Color.FromArgb(0xED, 0x00, 0x00, 0x00))
+        bool shouldDim = _controller.Config.DimScreen && _controller.IsCleaning;
+        RootBackdropGrid.Background = shouldDim
+            ? new SolidColorBrush(Color.FromArgb(0xF7, 0x00, 0x00, 0x00))
             : Brushes.Transparent;
 
-        if (dimScreen)
+        if (!_isPrimaryDisplay)
+        {
+            CenterCardBorder.Visibility = Visibility.Collapsed;
+            OverlayCelebrationCard.Visibility = Visibility.Collapsed;
+            SecondaryCaption.Visibility = shouldDim ? Visibility.Visible : Visibility.Collapsed;
+            return;
+        }
+
+        if (_controller.ShowingCompletionCelebration)
+        {
+            CenterCardBorder.Visibility = Visibility.Collapsed;
+            OverlayCelebrationCard.Visibility = Visibility.Visible;
+            OverlayCelebrationBlockedText.Text = MainWindow.FormatBlockedLabel(
+                _controller.LastCompletedBlockedCount,
+                activeMode: false);
+            return;
+        }
+
+        OverlayCelebrationCard.Visibility = Visibility.Collapsed;
+        CenterCardBorder.Visibility = _controller.IsCleaning ? Visibility.Visible : Visibility.Collapsed;
+
+        if (_controller.Config.DimScreen)
         {
             CenterCardBorder.Background = Brushes.Transparent;
             CenterCardBorder.BorderBrush = Brushes.Transparent;
@@ -51,14 +84,19 @@ public partial class OverlayWindow : Window
             CenterCardBorder.Padding = new Thickness(28);
         }
 
-        if (!_isPrimaryDisplay)
-        {
-            SecondaryCaption.Visibility = dimScreen ? Visibility.Visible : Visibility.Collapsed;
-            return;
-        }
-
         CountdownText.Text = _controller.RingCountdownLabel;
         CountdownArcPath.Data = ArcGeometryHelper.CreateRingArc(78, 78, 75.5, _controller.CountdownFractionRemaining);
+
+        int blocked = _controller.BlockedInputCount;
+        OverlayBlockedText.Text = blocked <= 0
+            ? "🛡 Input shield active"
+            : (blocked == 1 ? "🛡 1 input blocked" : $"🛡 {blocked} inputs blocked");
+        OverlayBlockedText.Foreground = blocked > 0
+            ? new SolidColorBrush(Color.FromArgb(0xB2, 0xFF, 0xFF, 0xFF))
+            : new SolidColorBrush(Color.FromArgb(0x61, 0xFF, 0xFF, 0xFF));
+        OverlayBlockedPillBorder.BorderBrush = blocked > 0
+            ? new SolidColorBrush(Color.FromArgb(0x3D, 0xA5, 0xD8, 0xFF))
+            : new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
 
         StopCleaningButton.Visibility = _controller.Config.LockTrackpad
             ? Visibility.Collapsed
@@ -79,7 +117,7 @@ public partial class OverlayWindow : Window
     }
 
     private void OnStopCleaningClick(object sender, RoutedEventArgs e) =>
-        _controller.StopCleaning();
+        _controller.StopCleaning(playManualFeedback: true);
 }
 
 internal static class ArcGeometryHelper

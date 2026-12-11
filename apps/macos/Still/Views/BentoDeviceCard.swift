@@ -12,6 +12,22 @@ struct BentoDeviceCard: View {
     let isSelected: Bool
     let action: () -> Void
 
+    @State private var isHovered: Bool = false
+
+    private var fillColor: Color {
+        if isSelected {
+            return isHovered ? StillPalette.cardSelectedHoverFill : StillPalette.cardSelectedFill
+        }
+        return isHovered ? StillPalette.cardUnselectedHoverFill : StillPalette.cardUnselectedFill
+    }
+
+    private var borderColor: Color {
+        if isSelected {
+            return isHovered ? StillPalette.cardSelectedHoverBorder : StillPalette.cardSelectedBorder
+        }
+        return isHovered ? StillPalette.cardUnselectedHoverBorder : StillPalette.cardUnselectedBorder
+    }
+
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
@@ -21,7 +37,7 @@ struct BentoDeviceCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(isSelected ? .white : Color.white.opacity(0.75))
+                        .foregroundStyle(isSelected ? .white : Color.white.opacity(isHovered ? 0.88 : 0.75))
 
                     Text(subtitle)
                         .font(.system(size: 11.5, weight: .regular))
@@ -35,18 +51,20 @@ struct BentoDeviceCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(isSelected ? StillPalette.cardSelectedFill : StillPalette.cardUnselectedFill)
+                    .fill(fillColor)
                     .overlay(
                         RoundedRectangle(cornerRadius: 13, style: .continuous)
-                            .strokeBorder(
-                                isSelected ? StillPalette.cardSelectedBorder : StillPalette.cardUnselectedBorder,
-                                lineWidth: 1
-                            )
+                            .strokeBorder(borderColor, lineWidth: 1)
                     )
             )
             .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(StillPressButtonStyle(pressedScale: 0.97))
+        .onHover { hovering in
+            withAnimation(.easeOut(duration: 0.16)) {
+                isHovered = hovering
+            }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(title), \(subtitle)")
         .accessibilityValue(isSelected ? "Selected" : "Off")
@@ -59,13 +77,13 @@ struct BentoDeviceCard: View {
         case .keyboard:
             Image(systemName: "keyboard")
                 .font(.system(size: 21, weight: .regular))
-                .foregroundStyle(isSelected ? .white : Color.white.opacity(0.55))
+                .foregroundStyle(isSelected ? .white : Color.white.opacity(isHovered ? 0.75 : 0.55))
 
         case .trackpad:
             ZStack(alignment: .bottomTrailing) {
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .strokeBorder(
-                        isSelected ? Color.white : Color.white.opacity(0.55),
+                        isSelected ? Color.white : Color.white.opacity(isHovered ? 0.75 : 0.55),
                         lineWidth: 1.7
                     )
                     .frame(width: 22, height: 17)
@@ -74,7 +92,7 @@ struct BentoDeviceCard: View {
 
                 Image(systemName: "hand.point.up.left.fill")
                     .font(.system(size: 13.5, weight: .medium))
-                    .foregroundStyle(isSelected ? .white : Color.white.opacity(0.55))
+                    .foregroundStyle(isSelected ? .white : Color.white.opacity(isHovered ? 0.75 : 0.55))
             }
         }
     }

@@ -9,9 +9,11 @@ namespace Still.Windows.Services;
 public sealed class TrayIconService : IDisposable
 {
     private readonly Forms.NotifyIcon _notifyIcon;
+    private readonly Forms.ToolStripMenuItem _startCleaningItem;
     private readonly Forms.ToolStripMenuItem _stopCleaningItem;
 
     public event Action? TogglePopoverRequested;
+    public event Action? StartCleaningRequested;
     public event Action? StopCleaningRequested;
     public event Action? OpenSettingsRequested;
     public event Action? QuitRequested;
@@ -22,6 +24,9 @@ public sealed class TrayIconService : IDisposable
 
         Forms.ToolStripMenuItem openItem = new("Open Still");
         openItem.Click += (_, _) => TogglePopoverRequested?.Invoke();
+
+        _startCleaningItem = new Forms.ToolStripMenuItem("Start Cleaning");
+        _startCleaningItem.Click += (_, _) => StartCleaningRequested?.Invoke();
 
         _stopCleaningItem = new Forms.ToolStripMenuItem("Stop Cleaning")
         {
@@ -36,6 +41,7 @@ public sealed class TrayIconService : IDisposable
         quitItem.Click += (_, _) => QuitRequested?.Invoke();
 
         menu.Items.Add(openItem);
+        menu.Items.Add(_startCleaningItem);
         menu.Items.Add(_stopCleaningItem);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(settingsItem);
@@ -58,12 +64,14 @@ public sealed class TrayIconService : IDisposable
         };
     }
 
-    public void UpdateState(bool isCleaning, string countdownLabel)
+    public void UpdateState(bool isCleaning, bool isCelebrating, string countdownLabel)
     {
+        _startCleaningItem.Visible = !isCleaning;
         _stopCleaningItem.Visible = isCleaning;
+
         string text = isCleaning
             ? $"Still — Cleaning ({countdownLabel})"
-            : "Still — Ready";
+            : (isCelebrating ? "Still — All Clean ✓" : "Still — Ready");
 
         // NotifyIcon.Text max length is 63 chars on Win32
         _notifyIcon.Text = text.Length > 63 ? text[..63] : text;

@@ -13,6 +13,7 @@ public sealed class InputBlocker : IDisposable
     private readonly Win32Native.LowLevelMouseProc _mouseProc;
     private readonly EscHoldTracker _escHoldTracker;
     private readonly DispatcherTimer _escTickTimer;
+    private readonly BlockedInputCounter _blockedCounter = new();
 
     private IntPtr _keyboardHookId = IntPtr.Zero;
     private IntPtr _mouseHookId = IntPtr.Zero;
@@ -23,6 +24,7 @@ public sealed class InputBlocker : IDisposable
 
     public event Action? EmergencyUnlockTriggered;
     public event Action<double, bool>? HoldProgressChanged;
+    public event Action<int>? BlockedInputRecorded;
 
     public InputBlocker(EscHoldTracker? escHoldTracker = null)
     {
@@ -100,6 +102,7 @@ public sealed class InputBlocker : IDisposable
 
         _lockKeyboard = lockKeyboard;
         _lockTrackpad = lockTrackpad;
+        _blockedCounter.Reset();
         IsActive = true;
     }
 
@@ -107,6 +110,7 @@ public sealed class InputBlocker : IDisposable
     {
         _escTickTimer.Stop();
         _escHoldTracker.Reset(notify: true);
+        _blockedCounter.Reset();
 
         if (_keyboardHookId != IntPtr.Zero)
         {
@@ -159,6 +163,11 @@ public sealed class InputBlocker : IDisposable
                         _lockKeyboard,
                         _lockTrackpad))
                 {
+                    if (_blockedCounter.RecordSwallowedKeyboard(vkCode, isKeyDown))
+                    {
+                        BlockedInputRecorded?.Invoke(_blockedCounter.Count);
+                    }
+
                     return (IntPtr)1;
                 }
             }
@@ -171,6 +180,12 @@ public sealed class InputBlocker : IDisposable
     {
         if (nCode >= 0 && IsActive && InputFilterPolicy.ShouldSwallowMouseEvent(_lockTrackpad))
         {
+            double nowSeconds = (double)Stopwatch.GetTimestamp() / Stopwatch.Frequency;
+            if (_blockedCounter.RecordSwallowedMouse(wParam.ToInt32(), nowSeconds))
+            {
+                BlockedInputRecorded?.Invoke(_blockedCounter.Count);
+            }
+
             return (IntPtr)1;
         }
 

@@ -17,6 +17,9 @@ struct StillApp: App {
                     Text(controller.menuBarCountdownLabel)
                         .font(.system(size: 12, weight: .medium, design: .rounded))
                         .monospacedDigit()
+                } else if controller.showingCompletionCelebration {
+                    Text("Clean ✓")
+                        .font(.system(size: 11.5, weight: .semibold, design: .rounded))
                 }
             }
         }

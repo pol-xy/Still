@@ -2,10 +2,24 @@ import SwiftUI
 
 struct ActiveCleaningView: View {
     let controller: StillController
+    @State private var stopHovered = false
+
+    private var blockedLabel: String {
+        let count = controller.blockedInputCount
+        if count == 0 {
+            return "Shield active • wipe freely"
+        }
+        return count == 1 ? "1 stray input blocked" : "\(count) stray inputs blocked"
+    }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
             ZStack {
+                ShieldPulseRingView(
+                    pulseToken: controller.shieldPulseToken,
+                    diameter: 112
+                )
+
                 Circle()
                     .stroke(Color.white.opacity(0.09), lineWidth: 7)
 
@@ -15,13 +29,15 @@ struct ActiveCleaningView: View {
                         StillPalette.iceBlueCTA,
                         style: StrokeStyle(lineWidth: 7, lineCap: .round)
                     )
+                    .shadow(color: StillPalette.iceBlueCTA.opacity(0.30), radius: 6)
                     .rotationEffect(.degrees(-90))
-                    .animation(.easeOut(duration: 0.25), value: controller.countdownFractionRemaining)
+                    .animation(.linear(duration: 0.06), value: controller.countdownFractionRemaining)
 
                 VStack(spacing: 2) {
                     Text(controller.ringCountdownLabel)
                         .font(.system(size: 26, weight: .bold, design: .rounded))
                         .monospacedDigit()
+                        .contentTransition(.numericText())
                         .foregroundStyle(.white)
 
                     Text("Remaining")
@@ -31,6 +47,27 @@ struct ActiveCleaningView: View {
             }
             .frame(width: 112, height: 112)
             .padding(.top, 4)
+
+            HStack(spacing: 5) {
+                Image(systemName: "shield.lefthalf.filled")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(StillPalette.iceBlueCTA)
+
+                Text(blockedLabel)
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.white.opacity(0.75))
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(
+                Capsule()
+                    .fill(Color.white.opacity(0.05))
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(Color.white.opacity(0.09), lineWidth: 1)
+                    )
+            )
 
             HStack(spacing: 8) {
                 deviceStatusPill(
@@ -67,7 +104,7 @@ struct ActiveCleaningView: View {
             }
 
             Button {
-                controller.stopCleaning()
+                controller.stopCleaning(playManualFeedback: true)
             } label: {
                 HStack(spacing: 7) {
                     Image(systemName: "lock.open.fill")
@@ -80,10 +117,16 @@ struct ActiveCleaningView: View {
                 .frame(height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(StillPalette.iceBlueCTA)
+                        .fill(stopHovered ? StillPalette.iceBlueCTAHover : StillPalette.iceBlueCTA)
+                        .shadow(
+                            color: StillPalette.iceBlueCTA.opacity(stopHovered ? 0.34 : 0.16),
+                            radius: stopHovered ? 12 : 6,
+                            y: 2
+                        )
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(StillPressButtonStyle(pressedScale: 0.97))
+            .onHover { stopHovered = $0 }
         }
     }
 
